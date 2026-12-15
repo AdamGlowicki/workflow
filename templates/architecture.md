@@ -1,32 +1,32 @@
-# Architektura / projekt: [nazwa feature'a i ewentualnie zmiany]
+# Architecture / design: [feature and, if applicable, change]
 
-Stan dokumentu: [aktualna wdrożona architektura / projekt zmiany]
+Document state: [current implemented architecture / proposed change design]
 
-## Kontekst i wymagania
+## Context and requirements
 
-[Cel, stan obecny oraz odwołanie do wymagań, jeśli zapisano je osobno. W projekcie zmiany podaj różnice względem wdrożonej architektury.]
+[Goal, current state, and link to separate requirements if any. For a change design, describe the difference from the implemented architecture.]
 
-## Kryteria akceptacji i założenia
+## Acceptance criteria and assumptions
 
-- [ ] [Sprawdzalny rezultat]
-- [Założenie i jego status]
+- [ ] [Verifiable outcome]
+- [Assumption and its status]
 
-## Rozważone warianty
+## Options considered
 
-- [Wariant, zalety i ograniczenia]
+- [Option, benefits, and limitations]
 
-## Wybrane rozwiązanie
+## Chosen solution
 
-[Uzasadnienie, komponenty, granice i przepływ danych.]
+[Rationale, components, boundaries, and data flow.]
 
-## Kontrakty i obsługa błędów
+## Contracts and error handling
 
-[Interfejsy, walidacja, błędy i zgodność wsteczna.]
+[Interfaces, validation, errors, and compatibility.]
 
-## Ryzyka i weryfikacja
+## Risks and verification
 
-- [Ryzyko oraz sposób jego sprawdzenia]
+- [Risk and how to check it]
 
-## Wdrożenie i decyzje otwarte
+## Deployment and open decisions
 
-[Wpływ na wdrożenie, migrację lub wycofanie oraz kwestie wymagające uzgodnienia.]
+[Deployment, migration or rollback impact, and unresolved decisions.]

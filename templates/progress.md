@@ -1,45 +1,47 @@
-# Postęp: [feature / zmiana]
+# Progress: [feature / change]
 
-## Status
+## State
 
-- Etap: [architektura / planowanie / implementacja / przegląd / weryfikacja / zakończono]
-- Status: [w toku / oczekuje na decyzję / zablokowane / ukończone]
-- Następny krok: [konkretne działanie lub warunek wznowienia]
+- Mode: full workflow [explicitly chosen by the user]
+- Stage: [architecture / planning / implementation / review / verification / completed]
+- Status: [in progress / awaiting decision / blocked / completed]
+- Next action: [concrete action or condition for resumption]
 
-## Przeglądy i decyzje etapów
+## Stage reviews and decisions
 
-| Etap i runda | Przegląd 1: zakres, wynik, ograniczenia | Przegląd 2: zakres, wynik, ograniczenia | Decyzja użytkownika i nierozwiązane ryzyka |
+| Stage and round | Review 1: scope, findings, limitations | Review 2: scope, findings, limitations | User decision and unresolved risks |
 | --- | --- | --- | --- |
-| [Etap, runda] | [Ustalenia lub brak] | [Ustalenia lub brak] | [Oczekuje / poprawki / dalej; zakres i ryzyka] |
+| [Stage, round] | [Findings or none] | [Findings or none] | [Pending / fixes / proceed; scope and risks] |
 
-Dodaj wiersz po każdej rundzie przeglądów. Do decyzji pozostaw bieżący etap i status `oczekuje na decyzję`; po poprawkach wykonaj nową rundę.
+Add a row for each review round. While waiting, retain the current stage and set status to `awaiting decision`; after fixes, perform a new round. Record decisions and invalidations without deleting earlier history.
 
-## Materiały
+## References
 
-- Aktualna architektura feature'a: [ścieżka względem projektu; jeśli jeszcze nie istnieje, zaznacz to]
-- Projekt zmiany: [ścieżka względem projektu; jeśli jeszcze nie istnieje, zaznacz to]
-- Plan zmiany: [ścieżka względem projektu; jeśli jeszcze nie istnieje, zaznacz to]
+- Current feature architecture: [project-relative path; note if absent]
+- Change design: [project-relative path; note if absent or recorded below]
+- Change plan: [project-relative path; note if absent or recorded below]
 
-## Krótki projekt i plan
+## Short design and plan
 
-[Dla drobnej zmiany: cel, kryteria akceptacji, rozwiązanie oraz atomowe kroki i ich weryfikacja. W przeciwnym razie odwołanie do osobnych dokumentów.]
+[For a small change: goal, acceptance criteria, solution, atomic tasks, and verification. Otherwise link separate documents.]
 
-## Zadania
+## Tasks
 
-| ID | Zadanie | Stan | Weryfikacja i wynik |
+| ID | Task | Status | Verification and result |
 | --- | --- | --- | --- |
-| T1 | [Nazwa z planu, po jego przygotowaniu] | Oczekuje | [Polecenie lub kontrola i wynik; przed wykonaniem: brak] |
+| T1 | [Task from plan, once prepared] | pending | [Check and result; none before execution] |
 
-Stany zadań: oczekuje, w toku, zablokowane, ukończone. Aktualizuj po każdym zadaniu; ukończone oznacza rezultat potwierdzony odpowiednią kontrolą.
+Task statuses: `pending`, `in progress`, `blocked`, `completed`. Update after each task; `completed` requires verified evidence.
 
-## Wykonane kontrole
+## Checks and current implementation state
 
-- [Kontrola końcowa, wynik i zakres]
+- [Final check, result, and scope]
+- [Implemented work, remaining work, and divergence from last verified architecture]
 
-## Decyzje i zmiany zakresu
+## Decisions and scope changes
 
-- [Decyzja oraz jej wpływ]
+- [Decision and impact, including returned stages and invalidated approvals]
 
-## Blokady i kolejne kroki
+## Blockers and next actions
 
-- [Blokada lub następny krok]
+- [Blocker, resumption condition, or next action]

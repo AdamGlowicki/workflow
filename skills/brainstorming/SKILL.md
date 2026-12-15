@@ -1,14 +1,15 @@
 ---
 name: brainstorming
-description: Rozpoznawaj wymagania i niejasności przed projektowaniem lub realizacją zadania.
+description: Discover requirements and resolve ambiguity before designing a feature or change.
 ---
 
-# Rozpoznanie wymagań
+# Discover requirements
 
-1. Sprawdź prośbę, wskazane materiały i związany z nimi stan projektu.
-2. Określ cel, odbiorcę, zakres, ograniczenia i możliwe do sprawdzenia kryteria akceptacji. Oddziel ustalenia od założeń.
-3. Jeśli brakuje decyzji wpływającej na wynik, zadaj jedno pytanie; nie pytaj o informacje dostępne w projekcie. Przy kilku możliwościach przedstaw najważniejsze konsekwencje.
-4. Dla istotnych zmian omów sensowne warianty, wskaż rekomendację i uzyskaj wymagane decyzje przed realizacją. Dla prostego zadania nie twórz niepotrzebnej ceremonii.
-5. Jeśli potrzebny jest osobny zapis wymagań, użyj `templates/requirements.md` z katalogu workflow i zapisz wynik w katalogu zmiany zgodnie z `AGENTS.md`; w przeciwnym razie uwzględnij je w projekcie zmiany.
+1. Inspect the request and referenced materials. Compare them with the relevant feature documentation and code to understand existing behavior and constraints; note discrepancies rather than assuming either is current.
+2. Identify the goal, users, scope, expected behavior, constraints, and testable acceptance criteria. Include measurable non-functional requirements such as security, performance, or accessibility when relevant; do not invent thresholds.
+3. Distinguish confirmed facts and decisions from assumptions and open questions. Record non-blocking assumptions and their potential impact; do not present them as confirmed.
+4. When a missing decision blocks the design or changes the outcome, ask one focused question at a time; do not ask for information available in the project. Explain meaningful tradeoffs where appropriate.
+5. For significant changes, discuss viable options and recommend one. Obtain required decisions before implementation.
+6. Record requirements, assumptions, and open questions in the change design, or use `templates/requirements.md` for a separate file as described in `AGENTS.md`.
 
-Wynikiem są uzgodniony zakres i kryteria akceptacji albo jawna blokada wymagająca decyzji użytkownika.
+Produce agreed scope and acceptance criteria, or record the decision blocking progress. Brainstorming is part of the architecture stage; apply the two-review decision gate after the architecture stage, not as an additional gate here.

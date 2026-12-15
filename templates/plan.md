@@ -1,23 +1,24 @@
-# Plan zmiany: [feature / zmiana]
+# Change plan: [feature / change]
 
-## Cel i materiały
+## Goal and references
 
-[Cel oraz ścieżki względem projektu do projektu zmiany, aktualnej architektury i wymagań, jeśli istnieją.]
+[Goal and project-relative paths to the change design, current architecture, and requirements where available.]
 
-## Zadania
+## Tasks
 
-### T1. [Nazwa zadania]
+### T1. [Task name]
 
-- Rezultat: [co powstanie]
-- Pliki: [ścieżki względem projektu]
-- Zależności: [identyfikatory zadań lub brak]
-- Kroki: [konkretne czynności, w tym przygotowanie testu, jeśli dotyczy]
-- Weryfikacja: [konkretne polecenie lub kontrola i oczekiwany wynik]
+- Outcome: [one independently verifiable result]
+- Inputs: [requirements, artifacts, or data needed]
+- Files: [project-relative paths]
+- Dependencies: [task IDs or none]
+- Steps: [concrete actions, including test preparation if relevant]
+- Verification: [command or check and expected result]
 
-## Ryzyka i decyzje
+## Risks and decisions
 
-- [Ryzyko, blokada lub punkt wymagający zgody]
+- [Risk, blocker, or action requiring approval]
 
-## Kryterium zakończenia
+## Completion criteria
 
-- [ ] [Sprawdzalny warunek zgodny z wymaganiami]
+- [ ] [Acceptance criterion, implementing task IDs, and verification method]

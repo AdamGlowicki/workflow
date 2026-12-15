@@ -1,15 +1,14 @@
 ---
 name: architecture
-description: Projektuj rozwiązania techniczne dla zmian wymagających istotnych decyzji architektonicznych.
+description: Design feature changes using existing architecture, requirements, constraints, and explicit tradeoffs.
 ---
 
-# Projekt rozwiązania
+# Design the change
 
-1. Poznaj istniejącą architekturę, interfejsy, zależności i konwencje związane z zadaniem.
-2. Wybierz najprostszy wariant spełniający wymagania; przy istotnych alternatywach opisz kompromisy i uzasadnij wybór.
-3. Określ granice komponentów, przepływ danych, kontrakty, przypadki błędów, zgodność wsteczną, bezpieczeństwo i wpływ na wdrożenie, jeśli dotyczą zmiany.
-4. Wskaż ryzyka i sposób ich sprawdzenia. Rozstrzygnięcia zmieniające wymagania lub zachowanie uzgodnij z użytkownikiem.
-5. Najpierw utwórz rejestr postępu z etapem `architektura`. Dla złożonej lub wieloetapowej zmiany zapisz projekt w `design.md` według szablonu `templates/architecture.md` i zasad z `AGENTS.md`; przy drobnej zmianie zapisz krótki projekt w `progress.md`. Przeczytaj aktualną architekturę feature'a, jeśli istnieje. Zapisz cel, kryteria akceptacji, ważne założenia i różnice względem obecnego stanu.
-6. Po opracowaniu projektu wykonaj bramkę po etapie opisaną w `AGENTS.md`: dwa przeglądy, podsumowanie i oczekiwanie na decyzję. Nie przechodź do planowania bez zgody. Nie aktualizuj opisu wdrożonej architektury proponowanymi zmianami przed ich realizacją i weryfikacją.
-
-Przy istotnej decyzji wpływającej na zakres lub zachowanie uzgodnij ją z użytkownikiem przed planowaniem; jeśli użytkownik wymaga zatwierdzenia projektu, poczekaj na nie. Wynik ma być wystarczająco konkretny, by zaplanować realizację bez narzucania niepotrzebnej złożoności.
+1. Read the existing feature architecture when present and inspect the relevant code, interfaces, language, frameworks, dependencies, and project conventions. Base the design on the technologies and patterns actually in use; justify introducing a different approach.
+2. Ensure the change's `progress.md` exists at stage `architecture` before documenting the design, following `AGENTS.md`; do not recreate or overwrite an existing record.
+3. Choose the simplest solution meeting the requirements. Explain significant alternatives and tradeoffs.
+4. Identify the affected components, likely files, and integration points. Describe relevant boundaries, data flows, contracts, error handling, security, and risks. Consider backward compatibility, data migration, configuration, deployment, and rollback when they matter; explain material impacts.
+5. Connect each significant acceptance criterion to the proposed behavior and a way to verify it. Distinguish confirmed constraints from assumptions, design decisions, alternatives, and unresolved questions. Agree on decisions affecting scope or behavior with the user.
+6. For a substantial or multi-step change, write `design.md` using `templates/architecture.md`; for a small change, write the design in `progress.md`. Include acceptance criteria, assumptions, and differences from the existing feature. Match the level of detail to the change; omit inapplicable analysis rather than inventing complexity.
+7. Apply the stage gate in `AGENTS.md`: perform both reviews, summarize, and wait for the user's decision. Do not start planning without approval. Do not present proposed changes as the implemented architecture.

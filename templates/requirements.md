@@ -1,26 +1,26 @@
-# Wymagania: [feature / zmiana]
+# Requirements: [feature / change]
 
-## Cel i kontekst
+## Goal and context
 
-[Jaki problem rozwiązujemy i dla kogo?]
+[What problem is being solved and for whom?]
 
-## Zakres
+## Scope
 
-- W zakresie: [elementy]
-- Poza zakresem: [elementy]
+- In scope: [items]
+- Out of scope: [items]
 
-## Wymagania i kryteria akceptacji
+## Requirements and acceptance criteria
 
-- [ ] [Wymaganie i obserwowalny sposób potwierdzenia]
+- [ ] [Requirement and observable way to verify it]
 
-## Ograniczenia i zależności
+## Constraints and dependencies
 
-- [Ograniczenie lub zależność]
+- [Constraint or dependency]
 
-## Założenia i pytania
+## Assumptions and questions
 
-- [Założenie, jego status albo pytanie wymagające decyzji]
+- [Assumption, its status, or a question needing a decision]
 
-## Uzgodnione decyzje
+## Decisions
 
-- [Decyzja i jej źródło]
+- [Decision and source]

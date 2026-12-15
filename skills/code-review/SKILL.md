@@ -1,13 +1,14 @@
 ---
 name: code-review
-description: Przeglądaj rezultaty etapów pod kątem błędów, zgodności z wymaganiami i braków w weryfikacji.
+description: Review stage outputs for requirement coverage, defects, risk, and missing verification.
 ---
 
-# Przegląd
+# Review
 
-1. Ustal zakres przeglądu i wymagane zachowanie; przeczytaj zmiany razem z niezbędnym kontekstem i testami.
-2. Szukaj przede wszystkim rzeczywistych błędów, regresji, problemów bezpieczeństwa i przypadków nieobjętych testami. Nie przedstawiaj przypuszczeń jako faktów.
-3. Dla każdego istotnego problemu podaj lokalizację, warunki wystąpienia, skutek i uzasadnienie. Uporządkuj wyniki według znaczenia.
-4. Przy przeglądzie dokumentów sprawdź zgodność z wymaganiami, wykonalność, spójność i brakujące przypadki. Przy przeglądzie kodu sprawdź także zachowanie, regresje, bezpieczeństwo i testy. Nie zmieniaj rezultatu na podstawie ustaleń przeglądu bez decyzji użytkownika.
-5. Gdy nie wykryto problemów, powiedz to wprost; wskaż istotne ograniczenia przeglądu.
-6. Po każdym etapie wykonaj dwa osobne przeglądy zgodnie z bramką w `AGENTS.md`, zapisz każdy wynik i poczekaj na decyzję użytkownika. Przegląd całej zmiany jako osobny etap podlega tej samej bramce, bez tworzenia kolejnych etapów.
+1. Establish the scope and expected behavior. Read changes together with relevant requirements, context, and tests.
+2. Conduct and record the two gate reviews separately: the first checks requirement coverage and alignment with prior decisions; the second re-examines the result for defects, risks, edge cases, and missing evidence. Give each review its own scope, findings, and limitations; inspect the relevant context independently rather than repeating the first report.
+3. Identify concrete defects, regressions, security issues, and gaps in verification. Distinguish confirmed findings from hypotheses and explicitly report uncertainty and limitations. Do not present an unverified hypothesis as a confirmed defect.
+4. For each significant finding provide its location, triggering conditions, impact, rationale, and severity; order findings by importance.
+5. For documents check requirements, feasibility, consistency, and missing cases. For code also examine behavior, regressions, security, and tests. Do not fix review findings without the user's decision.
+6. State when no findings were identified and report meaningful limitations. After authorized fixes, check the changed result and perform two new reviews before requesting the next decision.
+7. Apply the decision gate defined in `AGENTS.md` after each stage. The separate whole-change review stage follows the same gate without recursive review stages.

@@ -1,14 +1,14 @@
 ---
 name: verification
-description: Weryfikuj wymagania i wyniki pracy przed zgłoszeniem zakończenia lub przekazaniem zmian.
+description: Verify acceptance criteria and project state with fresh evidence before requesting completion approval.
 ---
 
-# Weryfikacja
+# Verify the change
 
-1. Dla każdego istotnego kryterium akceptacji ustal, jakie sprawdzenie potwierdza rzeczywiste zachowanie.
-2. Uruchom odpowiednie dostępne testy, walidatory lub kontrole manualne po ostatniej zmianie. Sprawdź wynik i kod wyjścia; nie opieraj się wyłącznie na wcześniejszych wynikach.
-3. Sprawdź wpływ na istniejące zachowanie, przypadki brzegowe oraz zakres zmian. Jeśli istnieją ograniczenia środowiska, wskaż je zamiast pomijać.
-4. Porównaj wynik z wymaganiami i planem. Jeśli istnieje `progress.md` zmiany, zapisz wyniki kontroli końcowych i aktualny stan, w tym wszelkie blokady.
-5. Po potwierdzeniu wdrożenia zaktualizuj `architecture.md` feature'a tak, aby opisywał rzeczywisty stan, bez przedstawiania niewykonanych elementów jako gotowych. Wykonaj dwa przeglądy etapu, przedstaw podsumowanie i poczekaj na decyzję zgodnie z `AGENTS.md`. Etap `zakończono` i status `ukończone` ustaw dopiero po spełnieniu kryteriów zmiany i zatwierdzeniu zakończenia przez użytkownika. Jeśli pozostały blokady, nie oznaczaj jej jako ukończonej.
+1. Map each acceptance criterion to a concrete check and record the evidence for its result. Mark any criterion that cannot be confirmed as unverified, with the reason.
+2. After the last relevant change, run tests, validators, or manual checks appropriate to the change's scope and risk. Inspect and record commands or checks, results, exit codes where applicable, and limitations; prior results alone are not fresh evidence.
+3. Check regression risk, edge cases, and change scope. Record unavailable or failed checks, their reasons, and blockers. A failed or unavailable required check prevents marking the change complete until it is resolved.
+4. Compare the result to requirements and plan. Record final checks, acceptance-criterion evidence, remaining work, and blockers in the change's `progress.md`.
+5. After confirming the implemented state, update the feature's `architecture.md` to reflect reality, without claiming unfinished work is complete. Apply the stage gate: perform both reviews, summarize, and wait for the user's decision. Set stage and status to `completed` only after criteria are met and the user approves finishing.
 
-Nie twierdź, że testy, build lub wymaganie zostały spełnione, jeśli nie masz dowodu dla danego twierdzenia.
+Do not claim a test, build, or requirement passed without evidence for that claim.

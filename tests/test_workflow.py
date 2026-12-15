@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Check static workflow structure and cross-document contracts."""
+
+import re
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILLS = (
+    "brainstorming",
+    "architecture",
+    "planning",
+    "implementation",
+    "code-review",
+    "verification",
+)
+TEMPLATES = ("requirements", "architecture", "plan", "progress")
+STAGES = ("architecture", "planning", "implementation", "review", "verification", "completed")
+STATUSES = ("in progress", "awaiting decision", "blocked", "completed")
+
+
+class WorkflowContractTests(unittest.TestCase):
+    def test_skill_metadata_and_names(self):
+        for name in SKILLS:
+            with self.subTest(skill=name):
+                text = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+                match = re.match(
+                    r"\A---\nname: ([a-z0-9-]+)\ndescription: ([^\n]+)\n---\n",
+                    text,
+                )
+                self.assertIsNotNone(match)
+                self.assertEqual(match.group(1), name)
+                self.assertGreaterEqual(len(match.group(2)), 10)
+                self.assertLessEqual(len(match.group(2)), 1024)
+
+    def test_referenced_skills_and_templates_exist(self):
+        for document in (ROOT / "AGENTS.md", *ROOT.glob("skills/*/SKILL.md")):
+            text = document.read_text(encoding="utf-8")
+            for path in re.findall(r"`((?:skills|templates)/[^`]+)`", text):
+                with self.subTest(document=document.name, path=path):
+                    self.assertTrue((ROOT / path).is_file(), path)
+        for name in TEMPLATES:
+            self.assertTrue((ROOT / "templates" / f"{name}.md").is_file())
+
+    def test_stage_and_status_values_match_progress_template(self):
+        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        progress = (ROOT / "templates/progress.md").read_text(encoding="utf-8")
+        for value in STAGES + STATUSES:
+            with self.subTest(value=value):
+                self.assertIn(f"`{value}`", instructions)
+                self.assertRegex(progress, rf"\b{re.escape(value)}\b")
+
+    def test_resume_and_review_gate_contracts_are_documented(self):
+        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        for clause in (
+            "two separate reviews",
+            "Stop and wait",
+            "Silence is not approval",
+            "does not invalidate reviews",
+            "repeat both reviews and request a new decision",
+            "return to the earliest affected stage",
+            "mark affected later-stage approvals and task evidence as needing revalidation",
+            "record the blocker",
+            "last verified snapshot",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, instructions)
+
+    def test_workspace_is_ignored(self):
+        ignore = (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+        self.assertIn("/workspace/", ignore)
+
+    def test_routing_selects_skills_by_work_and_gate(self):
+        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        routing = instructions.split("## Routing and stages\n", 1)[1].split("\n## ", 1)[0]
+        routes = {
+            "Requirements discovery": "brainstorming",
+            "Architecture": "architecture",
+            "Planning": "planning",
+            "Implementation": "implementation",
+            "Whole-change review": "code-review",
+            "Verification": "verification",
+            "Stage gate": "code-review",
+        }
+        for work, skill in routes.items():
+            with self.subTest(work=work):
+                self.assertRegex(
+                    routing,
+                    rf"(?m)^\| {re.escape(work)} \| `skills/{re.escape(skill)}/SKILL\.md` \|",
+                )
+        self.assertIn("Do not load all skills, templates, or feature documents in advance", routing)
+        self.assertIn("reuse an already loaded skill", routing)
+        self.assertIn("Before the two reviews after each stage", routing)
+
+    def test_resume_reads_progress_first_and_preserves_gate(self):
+        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        state = instructions.split("## State, resumption, and returning to a stage\n", 1)[1]
+        self.assertIn("read `progress.md` first", state)
+        self.assertIn("If status is `awaiting decision`", state)
+        self.assertIn("never infer approval from silence", state)
+        self.assertIn("read the review skill, repeat both reviews", state)
+
+    def test_mode_selection_and_recovery_contract(self):
+        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        mode = instructions.split("## Choose a mode first\n", 1)[1].split("\n## ", 1)[0]
+        progress = (ROOT / "templates/progress.md").read_text(encoding="utf-8")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for clause in (
+            "each new task",
+            "wait for an explicit answer",
+            "resumption of the same task is not a new task",
+            "without loading workflow skills or templates",
+            "A blank template",
+            "ask the user to choose again",
+            "never treat the mode choice as approval to pass a stage gate",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, mode)
+        self.assertIn("- Mode: full workflow", progress)
+        self.assertIn("Before each new task, read my-agent-workflow/AGENTS.md", readme)
+        self.assertIn("source of truth for mode selection", readme)
+
+
+if __name__ == "__main__":
+    unittest.main()
