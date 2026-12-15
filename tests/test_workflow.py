@@ -14,6 +14,7 @@ SKILLS = (
     "implementation",
     "code-review",
     "verification",
+    "qa-testing",
 )
 TEMPLATES = ("requirements", "architecture", "plan", "progress")
 STAGES = ("architecture", "planning", "implementation", "review", "verification", "completed")
@@ -120,6 +121,31 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertNotIn("- Mode:", progress)
         self.assertIn("Before each new task, read my-agent-workflow/AGENTS.md", readme)
         self.assertIn("source of truth for mode selection", readme)
+
+    def test_test_mode_contract(self):
+        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        mode = instructions.split("## Choose a mode first\n", 1)[1].split("\n## ", 1)[0]
+        qa = (ROOT / "skills/qa-testing/SKILL.md").read_text(encoding="utf-8")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for clause in (
+            "**test mode**",
+            "always ask the user for the base branch",
+            "wait for explicit plan approval before running tests",
+            "The full workflow's stages, progress records, and two-review gates do not apply",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, mode)
+        for clause in (
+            "Always ask the user which base branch",
+            "If they exist, ask whether to include them",
+            "Wait for explicit approval of the QA plan",
+            "Request separate permission",
+            "Create a report file only if specifically requested",
+            "Do not fix findings without a separate, specific instruction",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, qa)
+        self.assertIn("light mode, full workflow, or test mode", readme)
 
 
 if __name__ == "__main__":

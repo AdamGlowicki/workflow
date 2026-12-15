@@ -25,11 +25,13 @@ Agent products differ in how they discover instructions and skills. Confirm your
 
 ## Use
 
-For each new task, the agent asks you to choose light mode or full workflow. Light mode skips workflow skills, feature records, and stage gates, while preserving normal project and safety instructions. If the chosen mode is no longer clear from the conversation, the agent asks again. A template or progress record is not proof of your choice; after full workflow is chosen, the progress record is used to recover the stage and status.
+For each new task, the agent asks you to choose light mode, full workflow, or test mode. Light mode skips workflow skills, feature records, and stage gates, while preserving normal project and safety instructions. If the chosen mode is no longer clear from the conversation, the agent asks again. A template or progress record is not proof of your choice; after full workflow is chosen, the progress record is used to recover the stage and status.
 
 In full workflow the agent identifies or creates the feature's documentation under `docs/features/` unless the project specifies another location. A change has its own progress record, design, and atomic plan; small changes can keep the design and plan in the progress record. Choosing a mode does not approve a pending stage gate.
 
 The routing table in `AGENTS.md` directs the agent to the skill for its current work and to `code-review` for each stage gate; it does not need to load all skills upfront. After each stage the agent performs two reviews, summarizes the results, and waits for your decision to fix or proceed. It records the current stage, reviews, decisions, and task evidence in `progress.md`. When resuming, point it to the feature or change; it reads that record first and checks the relevant project state before continuing. Actual context usage depends on the agent and its environment.
+
+In test mode the agent uses `skills/qa-testing/SKILL.md`, asks for the task if needed and always asks for the base branch. It assesses branch changes against requirements, proposes a QA plan, and waits for approval before running tests. Approved safe local checks can then run; risky or uncertain operations require separate permission. The report is delivered in the conversation unless you request a file. QA does not modify project code without a separate, specific instruction.
 
 ## Update
 
