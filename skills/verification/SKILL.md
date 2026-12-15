@@ -5,10 +5,10 @@ description: Verify acceptance criteria and project state with fresh evidence be
 
 # Verify the change
 
-1. Map each acceptance criterion to a concrete check and record the evidence for its result. Mark any criterion that cannot be confirmed as unverified, with the reason.
+1. At the start of verification create `verification.md` from `templates/verification.md`, or resume its existing record. Map each acceptance criterion to a concrete check and record the evidence for its result. Mark any criterion that cannot be confirmed as unverified, with the reason.
 2. After the last relevant change, run tests, validators, or manual checks appropriate to the change's scope and risk. Inspect and record commands or checks, results, exit codes where applicable, and limitations; prior results alone are not fresh evidence.
 3. Check regression risk, edge cases, and change scope. Record unavailable or failed checks, their reasons, and blockers. A failed or unavailable required check prevents marking the change complete until it is resolved.
-4. Compare the result to requirements and plan. Record final checks, acceptance-criterion evidence, remaining work, and blockers in the change's `progress.md`.
+4. Compare the result to requirements and plan. Record checks, acceptance-criterion evidence, remaining work, decisions, and blockers incrementally in `verification.md`. Before asking or stopping, checkpoint the pending question and next action there and in `progress.md`.
 5. After confirming the implemented state, update the feature's `architecture.md` to reflect reality, without claiming unfinished work is complete. Apply the stage gate: perform both reviews, summarize, and wait for the user's decision. Set stage and status to `completed` only after criteria are met and the user approves finishing.
 
 Do not claim a test, build, or requirement passed without evidence for that claim.

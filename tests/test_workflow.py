@@ -16,7 +16,10 @@ SKILLS = (
     "verification",
     "qa-testing",
 )
-TEMPLATES = ("requirements", "architecture", "plan", "progress")
+TEMPLATES = (
+    "requirements", "architecture", "plan", "implementation",
+    "review", "verification", "progress",
+)
 STAGES = ("architecture", "planning", "implementation", "review", "verification", "completed")
 STATUSES = ("in progress", "awaiting decision", "blocked", "completed")
 
@@ -146,6 +149,33 @@ class WorkflowContractTests(unittest.TestCase):
             with self.subTest(clause=clause):
                 self.assertIn(clause, qa)
         self.assertIn("light mode, full workflow, or test mode", readme)
+
+    def test_stage_documents_and_checkpoints(self):
+        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        progress = (ROOT / "templates/progress.md").read_text(encoding="utf-8")
+        for document in (
+            "requirements.md", "design.md", "plan.md", "implementation.md",
+            "review.md", "verification.md",
+        ):
+            with self.subTest(document=document):
+                self.assertIn(document, instructions)
+        for name in TEMPLATES:
+            with self.subTest(template=name):
+                text = (ROOT / "templates" / f"{name}.md").read_text(encoding="utf-8")
+                self.assertIn("Pending question:", text)
+                self.assertIn("Next action:", text)
+        for name in ("architecture", "plan", "implementation", "review", "verification"):
+            with self.subTest(gate=name):
+                text = (ROOT / "templates" / f"{name}.md").read_text(encoding="utf-8")
+                self.assertIn("## Stage gate reviews and decisions", text)
+                self.assertIn("Review 1", text)
+                self.assertIn("Review 2", text)
+        self.assertIn("Activity:", progress)
+        self.assertIn("before asking the next question", instructions)
+        self.assertIn("before the first requirements question", instructions)
+        self.assertIn("architecture gate covers both `requirements.md` and `design.md`", instructions)
+        self.assertIn("if a decision, pending question, or next action cannot be established, ask again", instructions)
+        self.assertIn("without inventing evidence or approval", instructions)
 
 
 if __name__ == "__main__":

@@ -17,10 +17,15 @@
 
 - [Constraint or dependency]
 
-## Assumptions and questions
+## Assumptions and open questions
 
-- [Assumption, its status, or a question needing a decision]
+- [Assumption and impact, option, or open question]
 
-## Decisions
+## Confirmed decisions
 
-- [Decision and source]
+- [Decision, rationale, and source; retain superseded decisions as history]
+
+## Resume checkpoint
+
+- Pending question: [exact wording and status, or none]
+- Next action: [next step]

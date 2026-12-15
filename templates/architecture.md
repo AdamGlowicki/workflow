@@ -30,3 +30,16 @@ Document state: [current implemented architecture / proposed change design]
 ## Deployment and open decisions
 
 [Deployment, migration or rollback impact, and unresolved decisions.]
+
+## Resume checkpoint
+
+- Pending question: [exact wording and status, or none]
+- Next action: [next step]
+
+## Stage gate reviews and decisions
+
+| Round | Review 1: scope, findings, limitations | Review 2: scope, findings, limitations | User decision and unresolved risks |
+| --- | --- | --- | --- |
+| [Round] | [Findings or none] | [Findings or none] | [Pending / fixes / proceed; scope and risks] |
+
+[For a proposed design, record the architecture gate covering both requirements and design. Preserve previous rounds and superseded decisions.]
