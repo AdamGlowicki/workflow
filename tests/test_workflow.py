@@ -111,13 +111,13 @@ class WorkflowContractTests(unittest.TestCase):
             "wait for an explicit answer",
             "resumption of the same task is not a new task",
             "without loading workflow skills or templates",
-            "A blank template",
+            "A template, an existing change record, or an inference",
             "ask the user to choose again",
             "never treat the mode choice as approval to pass a stage gate",
         ):
             with self.subTest(clause=clause):
                 self.assertIn(clause, mode)
-        self.assertIn("- Mode: full workflow", progress)
+        self.assertNotIn("- Mode:", progress)
         self.assertIn("Before each new task, read my-agent-workflow/AGENTS.md", readme)
         self.assertIn("source of truth for mode selection", readme)
 

@@ -25,7 +25,7 @@ Agent products differ in how they discover instructions and skills. Confirm your
 
 ## Use
 
-For each new task, the agent asks you to choose light mode or full workflow. Light mode skips workflow skills, feature records, and stage gates, while preserving normal project and safety instructions. If the mode becomes unclear after context loss, the agent checks an identifiable change's progress record and asks again if necessary; a template alone is not proof of your choice. Light mode does not create a progress record, so the agent may need to ask again after context loss.
+For each new task, the agent asks you to choose light mode or full workflow. Light mode skips workflow skills, feature records, and stage gates, while preserving normal project and safety instructions. If the chosen mode is no longer clear from the conversation, the agent asks again. A template or progress record is not proof of your choice; after full workflow is chosen, the progress record is used to recover the stage and status.
 
 In full workflow the agent identifies or creates the feature's documentation under `docs/features/` unless the project specifies another location. A change has its own progress record, design, and atomic plan; small changes can keep the design and plan in the progress record. Choosing a mode does not approve a pending stage gate.
 

@@ -2,7 +2,6 @@
 
 ## State
 
-- Mode: full workflow [explicitly chosen by the user]
 - Stage: [architecture / planning / implementation / review / verification / completed]
 - Status: [in progress / awaiting decision / blocked / completed]
 - Next action: [concrete action or condition for resumption]
