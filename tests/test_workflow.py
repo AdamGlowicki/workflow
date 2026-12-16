@@ -85,6 +85,7 @@ class WorkflowContractTests(unittest.TestCase):
             "Implementation": "implementation",
             "Whole-change review": "code-review",
             "Verification": "verification",
+            "Implementation task gate": "code-review",
             "Stage gate": "code-review",
         }
         for work, skill in routes.items():
@@ -186,6 +187,47 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("not as an additional gate", brainstorming)
         self.assertIn("blocking requirements questions are resolved", architecture)
         self.assertIn("before proposing a technical solution", architecture)
+
+    def test_implementation_task_gate_and_resumption(self):
+        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        gate = instructions.split("## Implementation task gate\n", 1)[1].split("\n## ", 1)[0]
+        implementation = (ROOT / "skills/implementation/SKILL.md").read_text(encoding="utf-8")
+        template = (ROOT / "templates/implementation.md").read_text(encoding="utf-8")
+        progress = (ROOT / "templates/progress.md").read_text(encoding="utf-8")
+        for clause in (
+            "each** atomic implementation task",
+            "two separate self-reviews",
+            "set `progress.md` to `awaiting decision`",
+            "stop and wait",
+            "repeat both self-reviews",
+            "On explicit authorization to proceed",
+            "separate implementation **stage gate**",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, gate)
+        self.assertIn("Mark a task complete only after required checks, both reviews, and the user's approval", implementation)
+        self.assertIn("## Task gate reviews and decisions", template)
+        self.assertIn("`awaiting decision`", template)
+        self.assertIn("task ID or stage", progress)
+        self.assertIn("recover the task ID, task status, check evidence, review rounds", instructions)
+        self.assertIn("If the gate type or decision is unclear, ask the user", instructions)
+
+    def test_commit_question_requires_separate_authorization(self):
+        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        gate = instructions.split("## Implementation task gate\n", 1)[1].split("\n## ", 1)[0]
+        template = (ROOT / "templates/implementation.md").read_text(encoding="utf-8")
+        for clause in (
+            "ask separately whether the user wants a commit now",
+            "A task-gate approval is not commit authorization",
+            "Never include unrelated changes",
+            "Do not push without separate authorization",
+            "If the user declines a commit, leave changes uncommitted",
+            "last task's approval and commit decision",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, gate)
+        self.assertIn("## Task commit decisions", template)
+        self.assertIn("its separate commit decision is pending or unclear", instructions)
 
 
 if __name__ == "__main__":

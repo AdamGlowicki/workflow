@@ -3,7 +3,7 @@
 ## State
 
 - Stage: [architecture / planning / implementation / review / verification / completed]
-- Activity: [requirements discovery / design / current work]
+- Activity: [requirements discovery / design / current work; during implementation include task ID]
 - Status: [in progress / awaiting decision / blocked / completed]
 - Pending question: [exact wording and status, or none]
 - Next action: [concrete action or condition for resumption]
@@ -21,6 +21,6 @@
 ## Latest checkpoint
 
 - Summary: [brief state, blocker, or partial implementation]
-- Latest gate: [stage, round, status, and link to detailed record]
+- Latest gate: [task ID or stage, round, status, and link to detailed record]
 
 [Update the resume point throughout work. Keep detailed decisions, task evidence, and review history in the corresponding stage document.]
