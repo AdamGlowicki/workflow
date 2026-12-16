@@ -15,6 +15,18 @@ SKILLS = (
     "code-review",
     "verification",
     "qa-testing",
+    "agent-coordination",
+    "threat-modeling",
+    "migration-rollout-planning",
+    "test-driven-development",
+    "systematic-debugging",
+    "security-review",
+    "accessibility-compatibility-checks",
+    "exploratory-testing",
+)
+ROLES = (
+    "orchestrator", "architect", "planner", "implementer",
+    "reviewer", "verifier", "qa",
 )
 TEMPLATES = (
     "requirements", "architecture", "plan", "implementation",
@@ -39,9 +51,11 @@ class WorkflowContractTests(unittest.TestCase):
                 self.assertLessEqual(len(match.group(2)), 1024)
 
     def test_referenced_skills_and_templates_exist(self):
-        for document in (ROOT / "AGENTS.md", *ROOT.glob("skills/*/SKILL.md")):
+        for document in (
+            ROOT / "AGENTS.md", *ROOT.glob("skills/*/SKILL.md"), *ROOT.glob("agents/*.md")
+        ):
             text = document.read_text(encoding="utf-8")
-            for path in re.findall(r"`((?:skills|templates)/[^`]+)`", text):
+            for path in re.findall(r"`((?:agents|skills|templates)/[^`]+)`", text):
                 with self.subTest(document=document.name, path=path):
                     self.assertTrue((ROOT / path).is_file(), path)
         for name in TEMPLATES:
@@ -181,12 +195,24 @@ class WorkflowContractTests(unittest.TestCase):
     def test_brainstorming_precedes_technical_design(self):
         brainstorming = (ROOT / "skills/brainstorming/SKILL.md").read_text(encoding="utf-8")
         architecture = (ROOT / "skills/architecture/SKILL.md").read_text(encoding="utf-8")
+        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        orchestrator = (ROOT / "agents/orchestrator.md").read_text(encoding="utf-8")
         self.assertIn("First understand the problem", brainstorming)
         self.assertIn("Do not select or recommend a technical solution until", brainstorming)
         self.assertIn("Leave technical alternatives and recommendations", brainstorming)
         self.assertIn("not as an additional gate", brainstorming)
         self.assertIn("blocking requirements questions are resolved", architecture)
         self.assertIn("before proposing a technical solution", architecture)
+        sequencing = instructions.split("## Roles and handoffs\n", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("begin with requirements discovery", sequencing)
+        self.assertLess(
+            sequencing.index("initialize `progress.md` and `requirements.md`"),
+            sequencing.index("create `design.md`"),
+        )
+        self.assertIn("Do not propose technical solutions or create `design.md` until requirements discovery is complete", sequencing)
+        self.assertIn("Do not create or work from a downstream-stage artifact while the preceding stage gate is pending", sequencing)
+        self.assertIn("complete the requirements record before proposing technical solutions or creating `design.md`", orchestrator)
+        self.assertIn("Do not create or work from a downstream-stage artifact while the previous stage gate is pending", orchestrator)
 
     def test_implementation_task_gate_and_resumption(self):
         instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
@@ -228,6 +254,39 @@ class WorkflowContractTests(unittest.TestCase):
                 self.assertIn(clause, gate)
         self.assertIn("## Task commit decisions", template)
         self.assertIn("its separate commit decision is pending or unclear", instructions)
+
+    def test_role_routing_and_skill_assignments(self):
+        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        roles = instructions.split("## Roles and handoffs\n", 1)[1].split("\n## ", 1)[0]
+        for name in ROLES:
+            with self.subTest(role=name):
+                self.assertTrue((ROOT / "agents" / f"{name}.md").is_file())
+                self.assertIn(f"`agents/{name}.md`", instructions)
+        assignments = {
+            "orchestrator": ("agent-coordination",),
+            "architect": ("brainstorming", "architecture", "threat-modeling"),
+            "planner": ("planning", "migration-rollout-planning"),
+            "implementer": (
+                "implementation", "code-review", "test-driven-development", "systematic-debugging"
+            ),
+            "reviewer": ("code-review", "security-review"),
+            "verifier": ("verification", "accessibility-compatibility-checks"),
+            "qa": ("qa-testing", "exploratory-testing"),
+        }
+        for role, skills in assignments.items():
+            text = (ROOT / "agents" / f"{role}.md").read_text(encoding="utf-8")
+            for skill in skills:
+                with self.subTest(role=role, skill=skill):
+                    self.assertIn(f"`skills/{skill}/SKILL.md`", text)
+        for clause in (
+            "not automatically registered",
+            "Otherwise the entry agent performs the role itself",
+            "Task-gate reviews remain self-reviews by the implementer",
+            "A handoff or agent completion never authorizes a gate, commit, or push",
+            "one writer for shared documents at a time",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, roles)
 
 
 if __name__ == "__main__":
