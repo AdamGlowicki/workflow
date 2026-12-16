@@ -177,6 +177,16 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("if a decision, pending question, or next action cannot be established, ask again", instructions)
         self.assertIn("without inventing evidence or approval", instructions)
 
+    def test_brainstorming_precedes_technical_design(self):
+        brainstorming = (ROOT / "skills/brainstorming/SKILL.md").read_text(encoding="utf-8")
+        architecture = (ROOT / "skills/architecture/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("First understand the problem", brainstorming)
+        self.assertIn("Do not select or recommend a technical solution until", brainstorming)
+        self.assertIn("Leave technical alternatives and recommendations", brainstorming)
+        self.assertIn("not as an additional gate", brainstorming)
+        self.assertIn("blocking requirements questions are resolved", architecture)
+        self.assertIn("before proposing a technical solution", architecture)
+
 
 if __name__ == "__main__":
     unittest.main()
