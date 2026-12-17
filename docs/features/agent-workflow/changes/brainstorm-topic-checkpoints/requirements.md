@@ -48,4 +48,4 @@ Make long requirements-discovery conversations easier to follow and resume by ex
 ## Resume checkpoint
 
 - Pending question: none
-- Next action: requirements discovery is complete; see `progress.md` and `implementation.md` for current task status.
+- Next action: none; requirements discovery is complete and the change is closed. See `progress.md` for the final state.

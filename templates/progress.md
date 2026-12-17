@@ -25,3 +25,12 @@
 - Latest gate: [task ID or stage, round, status, and link to detailed record]
 
 [Update the resume point throughout work. Keep detailed decisions, task evidence, and review history in the corresponding stage document.]
+
+## Current handoff
+
+- State: `none` / `pending` / `returned` / `reconciled`
+- Target role and execution: [role; separate agent or same-agent fallback; not applicable when state is `none`]
+- Bounded objective and allowed changes: [objective and explicit scope]
+- Context paths and confirmed decisions: [relevant records, project context, and gate decisions]
+- Expected output: [result and evidence expected from the role]
+- Returned evidence, limitations, blockers, pending user decision: [result after return; update before marking reconciled]

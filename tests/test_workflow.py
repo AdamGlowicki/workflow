@@ -298,6 +298,17 @@ class WorkflowContractTests(unittest.TestCase):
     def test_role_routing_and_skill_assignments(self):
         instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
         roles = instructions.split("## Roles and handoffs\n", 1)[1].split("\n## ", 1)[0]
+        role_routes = {
+            "Requirements discovery and architecture": "architect",
+            "Planning": "planner",
+            "Implementation and its two task self-reviews": "implementer",
+            "Whole-change and stage-gate reviews": "reviewer",
+            "Final verification": "verifier",
+            "Test mode": "qa",
+        }
+        for work, role in role_routes.items():
+            with self.subTest(work=work, role=role):
+                self.assertIn(f"| {work} | `agents/{role}.md` |", roles)
         for name in ROLES:
             with self.subTest(role=name):
                 self.assertTrue((ROOT / "agents" / f"{name}.md").is_file())
@@ -327,6 +338,45 @@ class WorkflowContractTests(unittest.TestCase):
         ):
             with self.subTest(clause=clause):
                 self.assertIn(clause, roles)
+
+    def test_handoff_checkpoint_contract_is_explicit(self):
+        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        handoff = instructions.split("## Roles and handoffs\n", 1)[1].split("\n## ", 1)[0]
+        orchestrator = (ROOT / "agents/orchestrator.md").read_text(encoding="utf-8")
+        progress = (ROOT / "templates/progress.md").read_text(encoding="utf-8")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        architecture = (ROOT / "docs/features/agent-workflow/architecture.md").read_text(encoding="utf-8")
+
+        for field in (
+            "## Current handoff",
+            "State: `none` / `pending` / `returned` / `reconciled`",
+            "Target role and execution:",
+            "Bounded objective and allowed changes:",
+            "Context paths and confirmed decisions:",
+            "Expected output:",
+            "Returned evidence, limitations, blockers, pending user decision:",
+        ):
+            with self.subTest(field=field):
+                self.assertIn(field, progress)
+
+        for clause in (
+            "Before dispatch, set the Current handoff state in `progress.md` to `pending`",
+            "pass the same context packet",
+            "On return, mark the handoff `returned`",
+            "inspect actual workspace changes and checks",
+            "only then mark it `reconciled`",
+            "Do not continue while a handoff is pending or unreconciled",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, handoff)
+        self.assertIn("persist the complete current handoff in `progress.md` as `pending`", orchestrator)
+        for document, clause in (
+            (readme, "not an automatic memory of a conversation thread"),
+            (architecture, "not automatic memory of a conversation thread"),
+            (architecture, "user-run fresh-conversation test"),
+        ):
+            with self.subTest(document=document[:32], clause=clause):
+                self.assertIn(clause, document)
 
     def test_global_copilot_starter_has_safe_power_shell_installer(self):
         template = (ROOT / "templates/global-copilot-instructions.md").read_text(encoding="utf-8")

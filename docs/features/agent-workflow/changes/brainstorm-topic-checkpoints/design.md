@@ -60,7 +60,7 @@ No runtime service or new automation is introduced. Existing Markdown records re
 ## Resume checkpoint
 
 - Pending question: none
-- Next action: architecture stage was approved; see `progress.md` and `implementation.md` for the current implementation task.
+- Next action: none; the design was implemented and final verification was approved with the live-compliance limitation recorded.
 
 ## Stage gate reviews and decisions
 
