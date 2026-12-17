@@ -214,6 +214,46 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("complete the requirements record before proposing technical solutions or creating `design.md`", orchestrator)
         self.assertIn("Do not create or work from a downstream-stage artifact while the previous stage gate is pending", orchestrator)
 
+    def test_brainstorming_topic_checkpoints_are_persisted_and_announced(self):
+        requirements = (ROOT / "templates/requirements.md").read_text(encoding="utf-8")
+        progress = (ROOT / "templates/progress.md").read_text(encoding="utf-8")
+        brainstorming = (ROOT / "skills/brainstorming/SKILL.md").read_text(encoding="utf-8")
+        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        orchestrator = (ROOT / "agents/orchestrator.md").read_text(encoding="utf-8")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+
+        for field in (
+            "## Initial input and baseline understanding",
+            "Original user input:",
+            "Initial understanding:",
+            "Initial assumptions and open points:",
+            "## Topic checkpoints",
+            "Status: `active` / `resolved` / `unresolved`",
+        ):
+            with self.subTest(field=field):
+                self.assertIn(field, requirements)
+        self.assertIn("Current brainstorming topic:", progress)
+        self.assertIn("update that same row when it closes", requirements)
+        self.assertIn("`resolved` means its blocking questions are settled", requirements)
+        self.assertIn("`unresolved` means it was paused", requirements)
+
+        for clause in (
+            "announce the start of each topic",
+            "announce the closure of each topic",
+            "close the topic as `unresolved`",
+            "opening another topic or stopping",
+            "only from saved notes",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, brainstorming)
+        instructions_lower = instructions.lower()
+        self.assertIn("announce the start of each topic", instructions_lower)
+        self.assertIn("announce its closure", instructions_lower)
+        self.assertIn("persist the outcome, decisions, assumptions", instructions_lower)
+        self.assertIn("before opening another topic or stopping", instructions_lower)
+        self.assertIn("announce topic boundaries and checkpoint each topic", orchestrator)
+        self.assertIn("each topic checkpoint", readme)
+
     def test_implementation_task_gate_and_resumption(self):
         instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
         gate = instructions.split("## Implementation task gate\n", 1)[1].split("\n## ", 1)[0]

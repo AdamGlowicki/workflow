@@ -4,6 +4,7 @@
 
 - Stage: [architecture / planning / implementation / review / verification / completed]
 - Activity: [requirements discovery / design / current work; during implementation include task ID]
+- Current brainstorming topic: [topic and latest saved state; or none / not applicable]
 - Status: [in progress / awaiting decision / blocked / completed]
 - Pending question: [exact wording and status, or none]
 - Next action: [concrete action or condition for resumption]
