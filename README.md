@@ -46,3 +46,7 @@ Cloning this repository directly inside another repository creates a nested Git 
 ## Check the workflow
 
 Run `python3 tests/test_workflow.py` from this directory. The checks cover repository structure and key cross-file workflow contracts; they do not prove an agent will obey the instructions.
+
+## Global Copilot instructions for WebStorm
+
+To guide Copilot across workspaces without adding workflow instructions to every project, see [`docs/global-copilot-instructions.md`](docs/global-copilot-instructions.md). The PowerShell installer places a short starter in the configured global instructions directory and points it to this repository's `AGENTS.md`.

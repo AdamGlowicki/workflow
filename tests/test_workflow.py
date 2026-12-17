@@ -328,6 +328,18 @@ class WorkflowContractTests(unittest.TestCase):
             with self.subTest(clause=clause):
                 self.assertIn(clause, roles)
 
+    def test_global_copilot_starter_has_safe_power_shell_installer(self):
+        template = (ROOT / "templates/global-copilot-instructions.md").read_text(encoding="utf-8")
+        installer = (ROOT / "scripts/Install-GlobalCopilotInstructions.ps1").read_text(encoding="utf-8")
+        guide = (ROOT / "docs/global-copilot-instructions.md").read_text(encoding="utf-8")
+
+        self.assertIn("{{WORKFLOW_AGENTS_PATH}}", template)
+        self.assertIn("Join-Path $HOME \".copilot\\instructions\"", installer)
+        self.assertIn("agent-workflow.instructions.md", installer)
+        self.assertIn("-and -not $Force", installer)
+        self.assertIn("Copy-Item -LiteralPath $targetFile", installer)
+        self.assertIn("To replace it, review the existing file", guide)
+
 
 if __name__ == "__main__":
     unittest.main()
