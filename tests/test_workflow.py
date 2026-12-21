@@ -37,7 +37,38 @@ STAGES = ("architecture", "planning", "implementation", "review", "verification"
 STATUSES = ("in progress", "awaiting decision", "blocked", "completed")
 
 
+def full_workflow_instructions():
+    paths = ("AGENTS.md", "instructions/full-workflow.md", "instructions/workflow-gates.md")
+    return "\n".join((ROOT / path).read_text(encoding="utf-8") for path in paths)
+
+
 class WorkflowContractTests(unittest.TestCase):
+    def test_progressive_workflow_procedure_routing(self):
+        entry = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        for clause in (
+            "instructions/full-workflow.md",
+            "instructions/workflow-gates.md",
+            "before the relevant gate",
+            "If a required instruction file is missing or inaccessible",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, entry)
+        self.assertNotIn("## Implementation task gate\n", entry)
+        self.assertNotIn("## Stage gate\n", entry)
+        for path in ("instructions/full-workflow.md", "instructions/workflow-gates.md"):
+            with self.subTest(path=path):
+                self.assertTrue((ROOT / path).is_file())
+        full = (ROOT / "instructions/full-workflow.md").read_text(encoding="utf-8")
+        gates = (ROOT / "instructions/workflow-gates.md").read_text(encoding="utf-8")
+        self.assertIn("instructions/workflow-gates.md", full)
+        self.assertIn("## State, resumption, and returning to a stage\n", full)
+        self.assertIn("## Implementation task gate\n", gates)
+        self.assertIn("## Stage gate\n", gates)
+        test_mode = entry.split("In **test mode**", 1)[1].split("\n\n", 1)[0]
+        self.assertIn("`agents/orchestrator.md`", test_mode)
+        orchestrator = (ROOT / "agents/orchestrator.md").read_text(encoding="utf-8")
+        self.assertIn("For full workflow, read `instructions/full-workflow.md`", orchestrator)
+
     def test_skill_metadata_and_names(self):
         for name in SKILLS:
             with self.subTest(skill=name):
@@ -53,17 +84,18 @@ class WorkflowContractTests(unittest.TestCase):
 
     def test_referenced_skills_and_templates_exist(self):
         for document in (
-            ROOT / "AGENTS.md", *ROOT.glob("skills/*/SKILL.md"), *ROOT.glob("agents/*.md")
+            ROOT / "AGENTS.md", *ROOT.glob("instructions/*.md"),
+            *ROOT.glob("skills/*/SKILL.md"), *ROOT.glob("agents/*.md")
         ):
             text = document.read_text(encoding="utf-8")
-            for path in re.findall(r"`((?:agents|skills|templates)/[^`]+)`", text):
+            for path in re.findall(r"`((?:agents|instructions|skills|templates)/[^`]+)`", text):
                 with self.subTest(document=document.name, path=path):
                     self.assertTrue((ROOT / path).is_file(), path)
         for name in TEMPLATES:
             self.assertTrue((ROOT / "templates" / f"{name}.md").is_file())
 
     def test_stage_and_status_values_match_progress_template(self):
-        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        instructions = full_workflow_instructions()
         progress = (ROOT / "templates/progress.md").read_text(encoding="utf-8")
         for value in STAGES + STATUSES:
             with self.subTest(value=value):
@@ -71,7 +103,7 @@ class WorkflowContractTests(unittest.TestCase):
                 self.assertRegex(progress, rf"\b{re.escape(value)}\b")
 
     def test_resume_and_review_gate_contracts_are_documented(self):
-        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        instructions = full_workflow_instructions()
         for clause in (
             "two separate reviews",
             "Stop and wait",
@@ -91,7 +123,7 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("/workspace/", ignore)
 
     def test_routing_selects_skills_by_work_and_gate(self):
-        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        instructions = full_workflow_instructions()
         routing = instructions.split("## Routing and stages\n", 1)[1].split("\n## ", 1)[0]
         routes = {
             "Requirements discovery": "brainstorming",
@@ -115,7 +147,7 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("Before the two reviews after each stage", routing)
 
     def test_resume_reads_progress_first_and_preserves_gate(self):
-        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        instructions = full_workflow_instructions()
         state = instructions.split("## State, resumption, and returning to a stage\n", 1)[1]
         self.assertIn("read `progress.md` first", state)
         self.assertIn("If status is `awaiting decision`", state)
@@ -168,7 +200,7 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("light mode, full workflow, or test mode", readme)
 
     def test_stage_documents_and_checkpoints(self):
-        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        instructions = full_workflow_instructions()
         progress = (ROOT / "templates/progress.md").read_text(encoding="utf-8")
         for document in (
             "requirements.md", "design.md", "plan.md", "implementation.md",
@@ -197,7 +229,7 @@ class WorkflowContractTests(unittest.TestCase):
     def test_brainstorming_precedes_technical_design(self):
         brainstorming = (ROOT / "skills/brainstorming/SKILL.md").read_text(encoding="utf-8")
         architecture = (ROOT / "skills/architecture/SKILL.md").read_text(encoding="utf-8")
-        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        instructions = full_workflow_instructions()
         orchestrator = (ROOT / "agents/orchestrator.md").read_text(encoding="utf-8")
         self.assertIn("First understand the problem", brainstorming)
         self.assertIn("Do not select or recommend a technical solution until", brainstorming)
@@ -220,7 +252,7 @@ class WorkflowContractTests(unittest.TestCase):
         requirements = (ROOT / "templates/requirements.md").read_text(encoding="utf-8")
         progress = (ROOT / "templates/progress.md").read_text(encoding="utf-8")
         brainstorming = (ROOT / "skills/brainstorming/SKILL.md").read_text(encoding="utf-8")
-        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        instructions = full_workflow_instructions()
         orchestrator = (ROOT / "agents/orchestrator.md").read_text(encoding="utf-8")
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
 
@@ -257,7 +289,7 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("each topic checkpoint", readme)
 
     def test_implementation_task_gate_and_resumption(self):
-        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        instructions = full_workflow_instructions()
         gate = instructions.split("## Implementation task gate\n", 1)[1].split("\n## ", 1)[0]
         implementation = (ROOT / "skills/implementation/SKILL.md").read_text(encoding="utf-8")
         template = (ROOT / "templates/implementation.md").read_text(encoding="utf-8")
@@ -281,7 +313,7 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("If the gate type or decision is unclear, ask the user", instructions)
 
     def test_commit_question_requires_separate_authorization(self):
-        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        instructions = full_workflow_instructions()
         gate = instructions.split("## Implementation task gate\n", 1)[1].split("\n## ", 1)[0]
         template = (ROOT / "templates/implementation.md").read_text(encoding="utf-8")
         for clause in (
@@ -298,7 +330,7 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("its separate commit decision is pending or unclear", instructions)
 
     def test_role_routing_and_skill_assignments(self):
-        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        instructions = full_workflow_instructions()
         roles = instructions.split("## Roles and handoffs\n", 1)[1].split("\n## ", 1)[0]
         role_routes = {
             "Requirements discovery and architecture": "architect",
@@ -342,7 +374,7 @@ class WorkflowContractTests(unittest.TestCase):
                 self.assertIn(clause, roles)
 
     def test_handoff_checkpoint_contract_is_explicit(self):
-        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        instructions = full_workflow_instructions()
         handoff = instructions.split("## Roles and handoffs\n", 1)[1].split("\n## ", 1)[0]
         orchestrator = (ROOT / "agents/orchestrator.md").read_text(encoding="utf-8")
         progress = (ROOT / "templates/progress.md").read_text(encoding="utf-8")
@@ -493,7 +525,7 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertTrue(template_path.is_file(), "grilling template must exist")
         skill = skill_path.read_text(encoding="utf-8")
         template = template_path.read_text(encoding="utf-8")
-        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        instructions = full_workflow_instructions()
         architect = (ROOT / "agents/architect.md").read_text(encoding="utf-8")
         orchestrator = (ROOT / "agents/orchestrator.md").read_text(encoding="utf-8")
         progress = (ROOT / "templates/progress.md").read_text(encoding="utf-8")

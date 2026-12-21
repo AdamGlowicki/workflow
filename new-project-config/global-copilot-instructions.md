@@ -4,7 +4,7 @@ Use the global starter when the workflow repository should guide Copilot across 
 
 ## What goes where
 
-- The canonical workflow remains in this repository: `AGENTS.md`, `agents/`, `skills/`, and `templates/`.
+- The canonical workflow remains in this repository: `AGENTS.md`, `instructions/`, `agents/`, `skills/`, and `templates/`. Keep these together so referenced procedures remain accessible.
 - The reusable short starter is `new-project-config/global-copilot-instructions-template.md`.
 - The PowerShell installer is `new-project-config/Install-GlobalCopilotInstructions.ps1`.
 - The installer writes `agent-workflow.instructions.md` to the configured instructions directory. By default, it uses `%USERPROFILE%\.copilot\instructions`, which expands to `C:\Users\<user>\.copilot\instructions`.
