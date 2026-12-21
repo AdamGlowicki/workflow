@@ -427,6 +427,21 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("Copy-Item -LiteralPath $targetFile", installer)
         self.assertIn("To replace it, review the existing file", guide)
 
+    def test_feature_catalog_selective_lookup_contract(self):
+        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        catalog = instructions.split("## Feature catalog\n", 1)[1].split("\n## ", 1)[0]
+        for clause in (
+            "search the catalog selectively",
+            "names, capabilities, synonyms",
+            "existing project partitions",
+            "read only relevant entries",
+            "broaden the search",
+            "do not infer that a feature is absent from a missing match",
+            "compare relevant entries with accessible documentation and code",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, catalog)
+
     def test_feature_catalog_mode_and_initialization_contract(self):
         instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
         self.assertIn("## Feature catalog\n", instructions, "feature catalog section must exist")

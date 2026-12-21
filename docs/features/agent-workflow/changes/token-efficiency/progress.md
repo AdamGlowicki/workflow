@@ -3,12 +3,12 @@
 ## State
 
 - Stage: implementation
-- Activity: T1 progressive workflow routing
+- Activity: T2 selective catalog lookup
 - Current brainstorming topic: Baseline and target — resolved
 - Current grilling category: Acceptance criteria — resolved
 - Status: in progress
 - Pending question: none.
-- Next action: Create the authorized T1 commit, then begin T2; do not push without separate authorization.
+- Next action: Create the authorized T2 commit, then perform the implementation stage gate; do not push without separate authorization.
 
 ## References
 
@@ -23,14 +23,14 @@
 
 ## Latest checkpoint
 
-- Summary: User approved T1 after two same-agent self-reviews and separately authorized a T1 commit. Live behavior and actual token savings remain unverified.
-- Latest gate: T1 task gate, round 1, approved; details in implementation.md.
+- Summary: T1 was approved and committed as `00ae8ef`. User approved T2 after two same-agent self-reviews and separately authorized a T2 commit. Live behavior and actual token savings remain unverified.
+- Latest gate: T2 task gate, round 1, approved; details in implementation.md.
 
 ## Current handoff
 
 - State: `reconciled`
 - Target role and execution: implementer role performed directly by the entry agent; no separate agent dispatched.
-- Bounded objective and allowed changes: implement T1 progressive routing and checks according to the approved plan, preserving existing records and the catalog refusal.
+- Bounded objective and allowed changes: implement T2 selective catalog lookup and checks according to the approved plan, preserving existing records and the catalog refusal.
 - Context paths and confirmed decisions: `requirements.md`, `docs/features/agent-workflow/architecture.md`, `AGENTS.md`; full workflow selected.
-- Expected output: T1 implementation evidence, checks and two task self-reviews.
-- Returned evidence, limitations, blockers, pending user decision: T1 checks and self-reviews recorded in implementation.md; T1 and its commit approved. No separate agent ran; no push authorized.
+- Expected output: T2 implementation evidence, checks and two task self-reviews.
+- Returned evidence, limitations, blockers, pending user decision: T2 checks and self-reviews recorded in implementation.md; T2 and its commit approved. No separate agent ran; no push authorized.
