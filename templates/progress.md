@@ -5,6 +5,7 @@
 - Stage: [architecture / planning / implementation / review / verification / completed]
 - Activity: [requirements discovery / design / current work; during implementation include task ID]
 - Current brainstorming topic: [topic and latest saved state; or none / not applicable]
+- Current grilling category: [category and latest saved state; or none / not applicable]
 - Status: [in progress / awaiting decision / blocked / completed]
 - Pending question: [exact wording and status, or none]
 - Next action: [concrete action or condition for resumption]
@@ -13,6 +14,7 @@
 
 - Current feature architecture: [project-relative path; note if absent]
 - Requirements: [path]
+- Grilling: [path; note if not created]
 - Design: [path]
 - Plan: [path]
 - Implementation: [path]

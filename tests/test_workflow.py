@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = (
     "brainstorming",
+    "grilling",
     "architecture",
     "planning",
     "implementation",
@@ -29,7 +30,7 @@ ROLES = (
     "reviewer", "verifier", "qa",
 )
 TEMPLATES = (
-    "requirements", "architecture", "plan", "implementation",
+    "requirements", "grilling", "architecture", "plan", "implementation",
     "review", "verification", "progress",
 )
 STAGES = ("architecture", "planning", "implementation", "review", "verification", "completed")
@@ -94,6 +95,7 @@ class WorkflowContractTests(unittest.TestCase):
         routing = instructions.split("## Routing and stages\n", 1)[1].split("\n## ", 1)[0]
         routes = {
             "Requirements discovery": "brainstorming",
+            "Grilling": "grilling",
             "Architecture": "architecture",
             "Planning": "planning",
             "Implementation": "implementation",
@@ -315,7 +317,7 @@ class WorkflowContractTests(unittest.TestCase):
                 self.assertIn(f"`agents/{name}.md`", instructions)
         assignments = {
             "orchestrator": ("agent-coordination",),
-            "architect": ("brainstorming", "architecture", "threat-modeling"),
+            "architect": ("brainstorming", "grilling", "architecture", "threat-modeling"),
             "planner": ("planning", "migration-rollout-planning"),
             "implementer": (
                 "implementation", "code-review", "test-driven-development", "systematic-debugging"
@@ -392,6 +394,68 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("-and -not $Force", installer)
         self.assertIn("Copy-Item -LiteralPath $targetFile", installer)
         self.assertIn("To replace it, review the existing file", guide)
+
+    def test_grilling_contract(self):
+        skill_path = ROOT / "skills/grilling/SKILL.md"
+        template_path = ROOT / "templates/grilling.md"
+        self.assertTrue(skill_path.is_file(), "grilling skill must exist")
+        self.assertTrue(template_path.is_file(), "grilling template must exist")
+        skill = skill_path.read_text(encoding="utf-8")
+        template = template_path.read_text(encoding="utf-8")
+        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        architect = (ROOT / "agents/architect.md").read_text(encoding="utf-8")
+        orchestrator = (ROOT / "agents/orchestrator.md").read_text(encoding="utf-8")
+        progress = (ROOT / "templates/progress.md").read_text(encoding="utf-8")
+        graph = (ROOT / "docs/features/agent-workflow/workflow-cycle.md").read_text(encoding="utf-8")
+        for category in (
+            "Goal and scope", "Assumptions", "User scenarios", "Data and boundaries",
+            "Errors and interruptions", "Security and permissions",
+            "Integrations and dependencies", "Acceptance criteria",
+        ):
+            with self.subTest(category=category):
+                self.assertIn(category, skill)
+                self.assertIn(category, template)
+        for clause in (
+            "counterexample or edge case", "reason it does not apply",
+            "before every question", "after every answer", "before pausing",
+            "scope, behavior, permissions or verification",
+            "owner, decision deadline and next action",
+            "two self-reviews", "explicit approval", "repeat both",
+            "Before each category, announce", "set progress to `blocked`",
+            "`not started`, `active`, `resolved`, `unresolved` or `not applicable`",
+            "record the decision and accepted non-blocking risks in both records",
+            "mark grilling `completed`",
+        ):
+            with self.subTest(skill_clause=clause):
+                self.assertIn(clause, skill)
+        for field in (
+            "Subject:", "Status:", "questions and answers", "Decisions and rationale",
+            "Evidence or sources", "Owner", "Decision deadline", "Next action:",
+            "## Grilling gate reviews and decisions",
+        ):
+            with self.subTest(template_field=field):
+                self.assertIn(field, template)
+        for clause in (
+            "requirements discovery → grilling → design",
+            "every full-workflow change",
+            "separate grilling gate",
+            "read `grilling.md`",
+            "never infer grilling approval",
+        ):
+            with self.subTest(instruction_clause=clause):
+                self.assertIn(clause, instructions)
+        self.assertIn("`skills/grilling/SKILL.md`", architect)
+        self.assertIn("grilling gate", orchestrator)
+        self.assertIn("Current grilling category:", progress)
+        self.assertIn("B --> BG[Grilling", graph)
+        self.assertIn("BQ -- Proceed --> C[Architecture", graph)
+        self.assertIn("BQ -- Fixes --> BG", graph)
+        rows = [line for line in template.splitlines() if line.startswith("| ")]
+        category_rows = rows[2:10]
+        self.assertEqual(len(category_rows), 8)
+        for row in category_rows:
+            with self.subTest(category_row=row):
+                self.assertEqual(len(row.split("|")), 12)
 
 
 if __name__ == "__main__":

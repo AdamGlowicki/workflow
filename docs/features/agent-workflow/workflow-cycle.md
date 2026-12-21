@@ -3,7 +3,12 @@
 ```mermaid
 flowchart TD
     A([New request]) --> B[Requirements discovery<br/>Brainstorm: goal, scope, assumptions, open questions]
-    B --> C[Architecture and design]
+    B --> BG[Grilling<br/>Challenge requirements and record progress]
+    BG --> BR1[Grilling self-review 1<br/>Coverage and decisions]
+    BR1 --> BR2[Grilling self-review 2<br/>Gaps, edge cases, evidence]
+    BR2 --> BQ{Separate grilling gate:<br/>fixes or proceed?}
+    BQ -- Fixes --> BG
+    BQ -- Proceed --> C[Architecture and design]
     C --> C1[Stage review 1<br/>Alignment and completeness]
     C1 --> C2[Stage review 2<br/>Risks, edge cases, missing evidence]
     C2 --> C3{User gate:<br/>fixes or proceed?}
@@ -47,6 +52,7 @@ flowchart TD
 ## Gate rules
 
 - Every stage stops for two reviews and an explicit user decision before advancing. Fixes return to the relevant work and require a new review round.
+- Grilling is mandatory after brainstorming and before design, with its own two self-reviews and separate user decision. Record progress in `grilling.md`; `progress.md` identifies the next action.
 - Implementation is split into atomic tasks. Each task stops after two self-reviews for the user's fixes/proceed decision; approval to proceed is followed by a separate commit decision.
 - A task approval does not approve the implementation stage, and a commit decision does not approve any stage.
 - If implementation-stage review finds changes needed, return to implementation; after changes, rerun affected checks and reviews before asking again.
