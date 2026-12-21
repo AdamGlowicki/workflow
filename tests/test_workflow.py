@@ -395,6 +395,97 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("Copy-Item -LiteralPath $targetFile", installer)
         self.assertIn("To replace it, review the existing file", guide)
 
+    def test_feature_catalog_mode_and_initialization_contract(self):
+        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("## Feature catalog\n", instructions, "feature catalog section must exist")
+        catalog = instructions.split("## Feature catalog\n", 1)[1].split("\n## ", 1)[0]
+        for clause in (
+            "first light/full task",
+            "whether or not a catalog already exists",
+            "explicit user approval before initial analysis",
+            "do not propose initialization or write catalog state in test mode",
+            "In test mode, do not modify the catalog without a separate, specific user instruction",
+            "In light or full mode, maintain the existing catalog",
+            "do not automatically re-propose",
+            "without creating a catalog",
+            "docs/features/.feature-catalog-state.md",
+            "mark the catalog and state incomplete",
+            "use `in progress` for the state",
+            "examined and unexamined areas",
+            "do not overwrite",
+            "report that persistence failed",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, catalog)
+
+    def test_feature_catalog_discovery_maintenance_and_templates(self):
+        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("## Feature catalog\n", instructions, "feature catalog section must exist")
+        catalog = instructions.split("## Feature catalog\n", 1)[1].split("\n## ", 1)[0]
+        for clause in (
+            "docs/features/README.md",
+            "reuse the existing catalog",
+            "Before each feature change",
+            "compare relevant entries with accessible documentation and code",
+            "ask the user when the mapping is unclear",
+            "report the catalog is missing or incomplete",
+            "report the discrepancy",
+            "after verifying actual behavior",
+            "flag the lack of verification",
+            "remove its entry",
+            "preserve existing change history",
+            "never secrets or confidential data",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, catalog)
+        catalog_path = ROOT / "templates/feature-catalog.md"
+        state_path = ROOT / "templates/feature-catalog-state.md"
+        self.assertTrue(catalog_path.is_file(), "feature catalog template must exist")
+        self.assertTrue(state_path.is_file(), "feature catalog state template must exist")
+        template = catalog_path.read_text(encoding="utf-8")
+        state = state_path.read_text(encoding="utf-8")
+        for field in ("Feature", "Description", "Documentation", "incomplete", "uncertain"):
+            with self.subTest(catalog_field=field):
+                self.assertIn(field, template)
+        for field in (
+            "declined", "in progress", "complete", "Catalog location:",
+            "Examined areas:", "Unexamined areas:", "Uncertainties:", "Next action:",
+        ):
+            with self.subTest(state_field=field):
+                self.assertIn(field, state)
+
+    def test_feature_catalog_unverified_change_is_persistently_marked(self):
+        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        catalog = instructions.split("## Feature catalog\n", 1)[1].split("\n## ", 1)[0]
+        for clause in (
+            "retain the last confirmed description",
+            "mark the affected catalog entry as unverified",
+            "If no entry exists in an existing catalog",
+            "mark it as unverified",
+            "once behavior is verified",
+            "do not create even a partial catalog without separate permission",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, catalog)
+        template = (ROOT / "templates/feature-catalog.md").read_text(encoding="utf-8")
+        self.assertIn("unverified change", template)
+
+    def test_feature_catalog_cross_stage_integration(self):
+        orchestrator = (ROOT / "agents/orchestrator.md").read_text(encoding="utf-8")
+        brainstorming = (ROOT / "skills/brainstorming/SKILL.md").read_text(encoding="utf-8")
+        implementation = (ROOT / "skills/implementation/SKILL.md").read_text(encoding="utf-8")
+        verification = (ROOT / "skills/verification/SKILL.md").read_text(encoding="utf-8")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for document, clause in (
+            (orchestrator, "feature catalog"),
+            (brainstorming, "feature catalog"),
+            (implementation, "feature catalog"),
+            (verification, "feature catalog"),
+            (readme, "feature catalog"),
+        ):
+            with self.subTest(clause=clause, document=document[:32]):
+                self.assertIn(clause, document)
+
     def test_grilling_contract(self):
         skill_path = ROOT / "skills/grilling/SKILL.md"
         template_path = ROOT / "templates/grilling.md"

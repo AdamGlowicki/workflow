@@ -51,6 +51,7 @@ flowchart TD
 
 ## Gate rules
 
+- Before a feature change, consult the project feature catalog and relevant evidence as directed by `AGENTS.md`; maintain the catalog after verification. Initial project analysis requires separate consent, and saved initialization state is project-scoped.
 - Every stage stops for two reviews and an explicit user decision before advancing. Fixes return to the relevant work and require a new review round.
 - Grilling is mandatory after brainstorming and before design, with its own two self-reviews and separate user decision. Record progress in `grilling.md`; `progress.md` identifies the next action.
 - Implementation is split into atomic tasks. Each task stops after two self-reviews for the user's fixes/proceed decision; approval to proceed is followed by a separate commit decision.
