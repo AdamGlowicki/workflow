@@ -1,4 +1,4 @@
-# Agent workflow entry point
+# Global agent workflow entry point
 
 For work in any workspace where this workflow applies, use the canonical instructions at:
 

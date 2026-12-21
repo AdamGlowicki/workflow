@@ -8,7 +8,7 @@ $ErrorActionPreference = "Stop"
 
 $workflowRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $workflowInstructions = Join-Path $workflowRoot "AGENTS.md"
-$starterTemplate = Join-Path $workflowRoot "templates\global-copilot-instructions.md"
+$starterTemplate = Join-Path $PSScriptRoot "global-copilot-instructions-template.md"
 
 if (-not (Test-Path -LiteralPath $workflowInstructions -PathType Leaf)) {
     throw "Workflow instructions not found: $workflowInstructions"

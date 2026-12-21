@@ -5,8 +5,8 @@ Use the global starter when the workflow repository should guide Copilot across 
 ## What goes where
 
 - The canonical workflow remains in this repository: `AGENTS.md`, `agents/`, `skills/`, and `templates/`.
-- The reusable short starter is `templates/global-copilot-instructions.md`.
-- The PowerShell installer is `scripts/Install-GlobalCopilotInstructions.ps1`.
+- The reusable short starter is `new-project-config/global-copilot-instructions-template.md`.
+- The PowerShell installer is `new-project-config/Install-GlobalCopilotInstructions.ps1`.
 - The installer writes `agent-workflow.instructions.md` to the configured instructions directory. By default, it uses `%USERPROFILE%\.copilot\instructions`, which expands to `C:\Users\<user>\.copilot\instructions`.
 - The starter contains the absolute path to this repository's `AGENTS.md`. Keep this repository at a stable path; rerun the installer if you move it.
 
@@ -15,7 +15,7 @@ Use the global starter when the workflow repository should guide Copilot across 
 Open PowerShell in the root of this repository and run:
 
 ```powershell
-.\scripts\Install-GlobalCopilotInstructions.ps1
+.\new-project-config\Install-GlobalCopilotInstructions.ps1
 ```
 
 If script execution is blocked, follow your organization's PowerShell policy rather than bypassing it. You can also create the destination directory and copy the starter manually, replacing `{{WORKFLOW_AGENTS_PATH}}` with the full path to this repository's `AGENTS.md`.
@@ -23,13 +23,13 @@ If script execution is blocked, follow your organization's PowerShell policy rat
 The script does not overwrite an existing starter by default. To replace it, review the existing file and run:
 
 ```powershell
-.\scripts\Install-GlobalCopilotInstructions.ps1 -Force
+.\new-project-config\Install-GlobalCopilotInstructions.ps1 -Force
 ```
 
 With `-Force`, the existing file is backed up alongside the new one. To install into a different instructions directory shown by WebStorm, pass its absolute path:
 
 ```powershell
-.\scripts\Install-GlobalCopilotInstructions.ps1 -Destination "C:\Users\<user>\.copilot\instructions"
+.\new-project-config\Install-GlobalCopilotInstructions.ps1 -Destination "C:\Users\<user>\.copilot\instructions"
 ```
 
 ## Verify in WebStorm
