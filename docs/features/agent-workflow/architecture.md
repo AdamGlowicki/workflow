@@ -18,7 +18,8 @@ The workflow instructs the agent to checkpoint before every question, after ever
 
 ## Source documents and validation
 
-- `AGENTS.md` is the source of truth for modes, stages, gates, and resumption.
+- `AGENTS.md` is the stable entry point for mode selection, catalog rules and references to the authoritative full-workflow procedures.
+- `instructions/full-workflow.md` contains full-workflow role routing, stages, handoffs and recovery; `instructions/workflow-gates.md` contains task and stage gates and is read before the relevant gate. Missing required instructions must be reported rather than inferred.
 - `skills/brainstorming/SKILL.md` and `skills/grilling/SKILL.md` describe requirements discovery and grilling.
 - `templates/requirements.md`, `templates/grilling.md`, and `templates/progress.md` define the persisted checkpoint fields.
 - `agents/orchestrator.md` describes orchestration responsibilities.
@@ -28,16 +29,16 @@ Topic checkpointing depends on the agent writing Markdown records at the instruc
 
 ## Role routing and handoff recovery
 
-The work-to-role table in `AGENTS.md` identifies the portable role instructions for each work type. These role files do not register or invoke platform agents by themselves; when separate delegation is unavailable, the orchestrator performs the work and records that fallback truthfully.
+The work-to-role table in `instructions/full-workflow.md` identifies the portable role instructions for each work type. These role files do not register or invoke platform agents by themselves; when separate delegation is unavailable, the orchestrator performs the work and records that fallback truthfully.
 
-Each change's `progress.md` holds one current handoff checkpoint: `pending` before dispatch, `returned` after work comes back, and `reconciled` only after the orchestrator checks actual changes and records evidence, limitations, blockers, and pending decisions. `none` means there is no active handoff. This checkpoint is durable Markdown state per change, not automatic memory of a conversation thread or a history of every handoff. Contract tests check that instructions and templates describe the expected process; only a user-run fresh-conversation test can provide evidence of live behavior.
+Each change's `progress.md` holds one current handoff checkpoint: `pending` before dispatch, `returned` after work comes back, and `reconciled` only after the orchestrator checks actual changes and records evidence, limitations, blockers, and pending decisions. `none` means there is no active handoff. This checkpoint is durable Markdown state per change, not automatic memory of a conversation thread or a history of every handoff. Contract tests check that instructions and templates describe the expected process, not enforcement. A synthetic agent trace can provide limited scenario evidence; a user-run fresh-conversation test is needed to assess behavior in its actual client and project context.
 
 ## Project feature catalog
 
-`AGENTS.md` instructs agents to reuse an existing project feature catalog or, when appropriate, use `docs/features/README.md` and `templates/feature-catalog.md`. Entries describe user-facing features and significant technical capabilities, with documentation links or missing-documentation and uncertainty markers. Before feature changes in light or full mode, agents consult relevant entries and available code and documentation; missing or incomplete coverage is not evidence that a feature does not exist.
+`AGENTS.md` instructs agents to reuse an existing project feature catalog or, when appropriate, use `docs/features/README.md` and `templates/feature-catalog.md`. Entries describe user-facing features and significant technical capabilities, with documentation links or missing-documentation and uncertainty markers. Before feature changes in light or full mode, agents search selectively using names, capabilities, synonyms and existing project partitions, then consult relevant entries and available code and documentation. Missing, stale, ambiguous, incomplete or truncated results require broader investigation or clarification; missing or incomplete coverage is not evidence that a feature does not exist.
 
 At the first light/full task without a recorded initialization decision, the instructions require an offer to analyze project code and documentation, with explicit approval before starting. The separate project state, defaulting to `docs/features/.feature-catalog-state.md` using `templates/feature-catalog-state.md`, records refusal or resumable analysis progress and coverage. Refusal is not automatically re-proposed, partial analysis remains visibly incomplete, and failures to persist state must be reported. Test mode does not propose initialization or write its state; modifying an existing catalog in test mode requires a separate, specific user instruction.
 
 For light/full changes, the instructions require catalog updates after verification, preserve existing history for confirmed removals, and mark unverified changes without presenting proposed behavior as confirmed. An existing entry keeps its last confirmed description while an unverified change is marked; a new entry in an existing catalog is provisional until verified. If no catalog exists after refusal, a partial catalog requires separate permission.
 
-These are statically checked instructions and templates, not automated enforcement. Their execution by an agent has not been tested for this change; the user deferred live testing to a later production-project use.
+These are statically checked instructions and templates, not automated enforcement. The earlier feature-catalog change's production-project test was deferred by the user. For the later token-efficiency change, a separate read-only agent produced traces for synthetic catalog and pending-approval scenarios; this was not a production-project test or proof of token savings.

@@ -19,7 +19,7 @@
 | Task ID | Decision | Commit or reason not committed |
 | --- | --- | --- |
 | T1 | Authorized by user | Committed as `00ae8ef`; no push authorized. |
-| T2 | Authorized by user | Commit creation pending; no push authorized. |
+| T2 | Authorized by user | Committed as `49f14ce`; no push authorized. |
 
 ## Decisions, deviations, and remaining work
 
@@ -29,10 +29,10 @@
 ## Resume checkpoint
 
 - Pending question: none.
-- Next action: Create the authorized T2 commit, then perform the implementation stage gate; do not push without separate authorization.
+- Next action: Begin the separately approved whole-change review stage.
 
 ## Stage gate reviews and decisions
 
 | Round | Review 1: scope, findings, limitations | Review 2: scope, findings, limitations | User decision and unresolved risks |
 | --- | --- | --- | --- |
-| None yet | Not performed. | Not performed. | Implementation stage in progress. |
+| 1 | Same agent reviewed both completed tasks, their approved plan, task decisions, commits and checks. Layered routing and selective catalog lookup are implemented; the existing history and declined initialization remain intact. No blocking implementation finding identified. Final comparable measurements and verification are still pending. | Same agent separately reviewed task/stage approval boundaries, incomplete installations, pending decisions, test mode, stale and missing entries, preserved history and check coverage. No additional blocking finding identified. Static contracts are not evidence of live agent compliance or real token savings; the gate-time common instruction bundle may be larger. | User approved proceeding to the whole-change review. Both reviews were performed by the same agent. |
