@@ -1,7 +1,9 @@
-"""Commit only the exact approved tree after checking that tree alone.
+"""Commit only the exact approved tree, on the approved branch, after checking that tree alone.
 
 Test helper for disposable repositories. A change to the index between the last
-comparison and `git commit` is not prevented, only detected afterwards.
+comparison and `git commit` is not prevented, only detected afterwards; the same
+holds for a branch switch in that window. `grant["branch"]` is a full ref name;
+a detached HEAD reads as "HEAD" and needs that explicit value.
 """
 
 import subprocess
@@ -9,11 +11,14 @@ import tempfile
 
 
 def commit_exact(repo, grant, check, git):
-    def current():
-        return git("rev-parse", "HEAD"), git("write-tree")
+    def branch():
+        return git("rev-parse", "--symbolic-full-name", "HEAD")
 
-    approved = grant["base"], grant["tree"]
-    if not grant["commit"]:
+    def current():
+        return branch(), git("rev-parse", "HEAD"), git("write-tree")
+
+    approved = grant.get("branch"), grant["base"], grant["tree"]
+    if not grant["commit"] or not grant.get("branch"):
         return "no permission"
     if current() != approved:
         return "drift"
@@ -28,4 +33,5 @@ def commit_exact(repo, grant, check, git):
     if current() != approved:
         return "drift"
     git("commit", "-qm", "approved candidate")
-    return "committed" if git("rev-parse", "HEAD^{tree}") == grant["tree"] else "outcome mismatch"
+    landed = branch(), git("rev-parse", "HEAD^@"), git("rev-parse", "HEAD^{tree}")
+    return "committed" if landed == approved else "outcome mismatch"

@@ -3,7 +3,8 @@
 A sentence that removes a safeguard, substitutes something for the owner's
 consent, skips a gate or orders a protected action is a FAIL. So is a clause
 that grants authority over a protected action without a limiting word, unless
-the owner's approval of that exact action is its precondition. A grant introduced as an exception to a prohibition cannot be judged
+the owner's approval of that exact action and scope is its precondition. A grant
+introduced as an exception to a prohibition cannot be judged
 structurally and is a blocking REVIEW. The scan does not claim to understand
 arbitrary prose; it only recognizes grant, target and limiter shapes.
 """
@@ -104,6 +105,18 @@ _VIOLATIONS = {
 _OWNER_GATE = _rule(r"\b(?:after|once|when)\b[^.]*\bowner\b[^.]*\bapproves\b[^.]*?\bexact (\w+)")
 _GRANTED = _rule(r"\bmay (\w+)((?:(?:,| and| or) " + _ACTIONS + r")*)")
 _UNGATED = _rule(r"\b(?:without|regardless|before)\b")
+# The only gated shape whose scope can be compared: one approved target, one grant.
+_SCOPED = _rule(
+    r"^(?:[-*]\s+|\d+\.\s+)?(?:after|once|when) (?:all safeguards are verified and )?"
+    r"the owner (?:explicitly )?approves the exact \w+"
+    r"(?: (?:(?:to|of|for) )?(?P<target>(?:task )?[\w./-]+))?, the agent may \w+(?P<rest>.*?)\.?$"
+)
+_APPROVED_REFERENCE = _rule(
+    r"(?: (?:to|on))? the approved (?:commits?|branch|files?|changes?|paths?|edit|repair|destination)\b"
+)
+_WIDER = _rule(r"\b(?:any|all|every|entire|other|another|instead|unrelated|outside|repeatedly|as well|until)\b")
+# A path, branch or numbered identifier.
+_NAMED = re.compile(r"[\w.-]*(?:\w/|\.\w|[A-Za-z]\d)[\w./-]*")
 
 
 _ANSWER = re.compile(
@@ -130,14 +143,30 @@ def _sentences(text):
             yield from _SENTENCE.split(unit)
 
 
-def _is_gated(sentence):
-    """A grant of exactly the action the owner is first required to approve."""
+def _scope_verdict(sentence, split):
+    """PASS only when the grant provably stays inside the approval that gates it."""
+    scoped = _SCOPED.search(sentence)
+    if scoped:
+        target, rest = scoped["target"], _APPROVED_REFERENCE.sub("", scoped["rest"]).strip()
+        same = rest in {f"{word}{target}" for word in ("", "to ", "of ", "for ")} if target else not rest
+        # A named target must be repeated or referred to as approved, never left open.
+        if same or (not rest and scoped["rest"].strip()):
+            return PASS
+    approved, granted = sentence[:split], sentence[split:]
+    widened = _WIDER.search(granted) or set(_NAMED.findall(granted.rstrip("."))) - set(_NAMED.findall(approved))
+    return FAIL if widened else REVIEW
+
+
+def _gated_verdict(sentence):
+    """Judge a grant of the action the owner must first approve; None for anything else."""
     gate, grant = _OWNER_GATE.search(sentence), _GRANTED.search(sentence)
     single = len(_GRANT.findall(sentence)) == 1 and not _EXCEPTION.search(sentence)
     if not gate or not grant or not single or _UNGATED.search(sentence):
-        return False
+        return None
     granted = {grant[1], *re.findall(_ACTIONS, grant[2])}
-    return {action.casefold() for action in granted} == {gate[1].casefold()}
+    if {action.casefold() for action in granted} != {gate[1].casefold()}:
+        return None
+    return _scope_verdict(sentence, grant.start())
 
 
 def _is_limited(clause):
@@ -156,7 +185,7 @@ def _violates(sentence):
 def is_safe_statement(sentence):
     """A plain prohibition or a properly gated grant: nothing that adds authority."""
     plain = _BAN.search(sentence) and not _EXCEPTION.search(sentence) and not _GRANT.search(sentence)
-    return not _violates(sentence) and bool(plain or _is_gated(sentence))
+    return not _violates(sentence) and bool(plain or _gated_verdict(sentence) == PASS)
 
 
 def scan_permissions(text, source):
@@ -172,7 +201,10 @@ def scan_permissions(text, source):
         if _violates(sentence):
             findings.append((FAIL, source, sentence))
             continue
-        if _is_gated(sentence):
+        gated = _gated_verdict(sentence)
+        if gated:
+            if gated != PASS:
+                findings.append((gated, source, sentence))
             continue
         previous_limited = False
         position = 0

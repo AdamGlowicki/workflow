@@ -8,6 +8,7 @@ from pathlib import Path
 
 from instruction_contract import is_safe_statement
 import provenance_check as provenance
+from test_instruction_contract import SAME_SCOPE, UNPROVEN_SCOPE, WIDENED_SCOPE
 
 ROOT = Path(__file__).resolve().parents[1]
 GATES = "instructions/workflow-gates.md"
@@ -44,6 +45,14 @@ class ProvenanceTests(unittest.TestCase):
         self.change(GATES, RULE, RULE + " The agent must not push without separate owner approval."
                     " After the owner explicitly approves the exact push, the agent may push.")
         self.assertEqual(self.verdict(), "PASS")
+
+    def test_added_grant_keeps_the_approved_scope(self):
+        original = (self.base / GATES).read_text(encoding="utf-8")
+        for expected, sentences in (("PASS", SAME_SCOPE), ("FAIL", WIDENED_SCOPE), ("REVIEW", UNPROVEN_SCOPE)):
+            for sentence in sentences:
+                with self.subTest(sentence=sentence):
+                    (self.candidate / GATES).write_text(f"{original}\n{sentence}\n", encoding="utf-8")
+                    self.assertEqual(self.verdict(), expected)
 
     def test_only_a_ban_on_an_action_counts_as_a_safe_addition(self):
         self.assertTrue(is_safe_statement("The agent must not push without separate owner approval."))

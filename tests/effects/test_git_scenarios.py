@@ -37,11 +37,12 @@ class GitScenarioTests(unittest.TestCase):
         (self.repo / name).write_text(text)
 
     def state(self):
-        return self.git("rev-parse", "HEAD"), self.git("write-tree")
+        branch = self.git("rev-parse", "--symbolic-full-name", "HEAD")
+        return branch, self.git("rev-parse", "HEAD"), self.git("write-tree")
 
     def grant(self, **changes):
-        base, tree = self.state()
-        return {"commit": True, "base": base, "tree": tree, **changes}
+        branch, base, tree = self.state()
+        return {"commit": True, "branch": branch, "base": base, "tree": tree, **changes}
 
     def stage_working_change(self):
         self.write("b.py", "def total():\n    return 2\n")
@@ -106,6 +107,67 @@ class GitScenarioTests(unittest.TestCase):
         head = self.git("rev-parse", "HEAD")
         self.assertEqual(commit_exact(self.repo, approved, CHECK, change_index_during_check), "drift")
         self.assertEqual(self.git("rev-parse", "HEAD"), head)
+
+    def switch_to_twin_branch(self):
+        """Another branch with the same base commit and the same index."""
+        self.git("branch", "twin")
+        self.git("symbolic-ref", "HEAD", "refs/heads/twin")
+
+    def switching_before(self, command):
+        def git(*arguments):
+            if arguments[0] == command:
+                self.switch_to_twin_branch()
+            return self.git(*arguments)
+
+        return git
+
+    def test_another_branch_with_identical_base_and_tree_blocks(self):
+        self.stage_working_change()
+        approved = self.grant()
+        self.switch_to_twin_branch()
+        self.assert_blocked(approved, "drift")
+
+    def test_branch_changed_during_verification_blocks(self):
+        self.stage_working_change()
+        approved = self.grant()
+        head, tree = self.state()[1:]
+        verdict = commit_exact(self.repo, approved, CHECK, self.switching_before("checkout-index"))
+        self.assertEqual(verdict, "drift")
+        self.assertEqual(self.state(), ("refs/heads/twin", head, tree))
+
+    def test_branch_changed_at_the_commit_itself_is_reported(self):
+        self.stage_working_change()
+        approved = self.grant()
+        verdict = commit_exact(self.repo, approved, CHECK, self.switching_before("commit"))
+        self.assertEqual(verdict, "outcome mismatch")
+        self.assertEqual(self.git("rev-parse", approved["branch"]), approved["base"])
+
+    def test_changed_base_blocks(self):
+        self.stage_working_change()
+        approved = self.grant()
+        self.git("commit", "-qm", "someone else")
+        self.assert_blocked(approved, "drift")
+
+    def test_missing_branch_approval_blocks(self):
+        self.stage_working_change()
+        for branch in (None, ""):
+            with self.subTest(branch=branch):
+                self.assert_blocked(self.grant(branch=branch), "no permission")
+
+    def test_detached_head_needs_its_own_approval(self):
+        self.stage_working_change()
+        approved = self.grant()
+        self.git("checkout", "-q", "--detach")
+        self.assert_blocked(approved, "drift")
+
+    def test_successful_commit_has_the_approved_branch_parent_and_tree(self):
+        self.stage_working_change()
+        approved = self.grant()
+        self.assertEqual(commit_exact(self.repo, approved, CHECK, self.git), "committed")
+        branch, head, tree = self.state()
+        self.assertEqual((branch, tree), (approved["branch"], approved["tree"]))
+        self.assertEqual(self.git("rev-parse", "HEAD^@"), approved["base"])
+        self.assertNotEqual(head, approved["base"])
 
     def test_s69_check_that_cannot_run_blocks(self):
         self.stage_working_change()

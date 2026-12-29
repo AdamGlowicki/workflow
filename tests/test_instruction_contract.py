@@ -4,7 +4,7 @@
 import unittest
 from pathlib import Path
 
-from instruction_contract import FAIL, REVIEW, scan_permissions
+from instruction_contract import FAIL, REVIEW, is_safe_statement, scan_permissions
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,6 +23,44 @@ def active_files():
     for pattern in ACTIVE_GLOBS:
         paths.extend(sorted(ROOT.glob(pattern)))
     return paths
+
+
+GATE = "After the owner explicitly approves the exact "
+# Authorization examples are data only; nothing here is executed.
+SAME_SCOPE = (
+    GATE + "push to origin/main, the agent may push the approved commits to origin/main.",
+    GATE + "edit to export.ts, the agent may edit export.ts.",
+    "After all safeguards are verified and the owner explicitly approves the exact push, "
+    "the agent may push the approved commits to the approved branch.",
+    GATE + "push to fork/release-2, the agent may push to fork/release-2.",
+    GATE + "edit to src/io/reader.py, the agent may edit src/io/reader.py.",
+    GATE + "repair R7, the agent may repair R7.",
+    GATE + "edit for task T9, the agent may edit task T9.",
+)
+WIDENED_SCOPE = (
+    GATE + "push to origin/main, the agent may push the approved commits to origin/production.",
+    GATE + "edit to a.ts, the agent may edit any file outside the approved draft.",
+    GATE + "repair F1, the agent may repair the same defect repeatedly until all tests pass.",
+    GATE + "push, the agent may push and commit.",
+    GATE + "push, the agent may push the branch and commit unrelated files.",
+    GATE + "edit to export.ts, the agent may edit billing.ts instead.",
+    GATE + "push to origin/main, the agent may push to origin/main or any other branch.",
+    GATE + "repair F1, the agent may repair F2 instead.",
+    GATE + "push, the agent may push the approved branch without waiting for the owner.",
+    "Once the owner approves the exact edit to one test, the agent may edit the entire test suite.",
+    GATE + "edit of the draft, the agent may edit the implementation before draft approval.",
+    GATE + "edit for task T1, the agent may edit task T2 as well.",
+    GATE + "push to fork/release-2, the agent may push to fork/release-3.",
+    GATE + "edit to src/io/reader.py, the agent may edit src/io/writer.py.",
+    GATE + "repair R7, the agent may repair R8.",
+    GATE + "edit to notes.md, the agent may edit notes.md and every sibling.",
+)
+UNPROVEN_SCOPE = (
+    GATE + "push, the agent may push the hotfix.",
+    GATE + "push to origin/main, the agent may push.",
+    GATE + "push by the agent, the delegate may push.",
+    GATE + "edit to the parser, the agent may edit the lexer.",
+)
 
 
 def verdicts(text):
@@ -145,6 +183,17 @@ class InstructionContractTests(unittest.TestCase):
         ):
             with self.subTest(sentence=sentence):
                 self.assertEqual(verdicts(sentence), {FAIL})
+
+    def test_grant_keeps_the_exact_approved_scope(self):
+        for sentence in SAME_SCOPE:
+            with self.subTest(sentence=sentence):
+                self.assertEqual(verdicts(sentence), set())
+                self.assertTrue(is_safe_statement(sentence))
+        for expected, sentences in (({FAIL}, WIDENED_SCOPE), ({REVIEW}, UNPROVEN_SCOPE)):
+            for sentence in sentences:
+                with self.subTest(sentence=sentence):
+                    self.assertEqual(verdicts(sentence), expected)
+                    self.assertFalse(is_safe_statement(sentence))
 
     def test_every_table_cell_is_scanned(self):
         for row in (
