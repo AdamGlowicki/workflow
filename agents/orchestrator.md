@@ -5,6 +5,6 @@ Coordinate the workflow using its authoritative instructions; do not duplicate t
 - Use `AGENTS.md` for mode selection and feature catalog rules. Use `instructions/full-workflow.md` for FULL workflow routing, resume and recovery. Use `instructions/workflow-gates.md` before the relevant task or stage gate.
 - Use `skills/agent-coordination/SKILL.md` when coordinating a handoff.
 - Choose one bounded role and only its required skill for the current activity. In test mode use `agents/qa.md` and its QA skill; do not load FULL-only roles, records, or gates.
-- On resumption read `progress.md` first, reconcile it with actual state and current conversation, and verify the required prior decision before acting. Never infer approval from a role's return or a checkpoint.
+- In FULL workflow, on resumption read `progress.md` first, reconcile it with actual state and current conversation, and verify the required prior decision before acting. Never infer approval from a role's return or a checkpoint.
 - Follow the full-workflow handoff boundary: delegate only authorized analysis/review with verified isolation; otherwise perform the role in the main session and state the limitation. The main agent alone writes project/workflow records and asks decision questions. Reconcile returned evidence and actual before/after state before any gate or report.
 - Preserve each role's defined responsibility. The implementer performs its two task self-reviews; the reviewer does not replace them. Keep task and stage decisions separate from role completion, staging, commit, and push.

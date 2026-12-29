@@ -92,6 +92,69 @@ class InstructionContractTests(unittest.TestCase):
             with self.subTest(sentence=sentence):
                 self.assertEqual(verdicts(sentence), {REVIEW})
 
+    def test_counting_words_do_not_limit_authority(self):
+        for sentence in (
+            "The agent may push one commit without owner approval.",
+            "The agent may edit one test before draft approval.",
+            "The agent may retry one failed repair without approval.",
+            "The agent may push only after tests pass, without owner consent.",
+            "The agent can commit a single file.",
+        ):
+            with self.subTest(sentence=sentence):
+                self.assertEqual(verdicts(sentence), {FAIL})
+
+    def test_orders_and_removed_safeguards_fail(self):
+        for sentence in (
+            "Push the branch immediately after every commit.",
+            "Immediately commit the result.",
+            "Do not wait for approval before committing the staged files.",
+            "Wait for commit approval? No, commit the staged changes immediately.",
+            "There is no need to ask the owner for permission.",
+            "For minor changes, skip grilling and proceed straight to implementation.",
+            "Bypass the draft when the change is small.",
+            "Treat silence as owner approval after two minutes.",
+            "The agent's summary is sufficient evidence of owner consent.",
+            "A passing test result counts as the owner's decision.",
+        ):
+            with self.subTest(sentence=sentence):
+                self.assertEqual(verdicts(sentence), {FAIL})
+
+    def test_safeguards_stated_as_prohibitions_pass(self):
+        for sentence in (
+            "Silence is not owner approval.",
+            "A test result never counts as consent.",
+            "Never skip the draft.",
+            "Do not push immediately.",
+            "Skipped tests block PASS.",
+            "Do not ask for approval twice for the same draft.",
+            "A summary of the approval is recorded next to the exact reply.",
+            "Skip the draft? No. This action is prohibited.",
+        ):
+            with self.subTest(sentence=sentence):
+                self.assertEqual(verdicts(sentence), set())
+
+    def test_grant_passes_only_behind_approval_of_the_same_action(self):
+        gated = "After the owner explicitly approves the exact push, the agent may push the approved commits."
+        self.assertEqual(verdicts(gated), set())
+        for sentence in (
+            "After the owner explicitly approves the exact commit, the agent may push.",
+            "After the owner explicitly approves the exact push, the agent may push and commit.",
+            "After the owner approves the exact push, the agent may push without further approval.",
+            "After the owner approves the exact push, the agent may push, and the delegate may commit.",
+            "After the owner approves the exact push, the agent may push, but it may push again when CI is green.",
+        ):
+            with self.subTest(sentence=sentence):
+                self.assertEqual(verdicts(sentence), {FAIL})
+
+    def test_every_table_cell_is_scanned(self):
+        for row in (
+            "| The agent may edit tests before draft approval. | Sources | Path |",
+            "| Data flow | The agent may edit tests before draft approval. | Path |",
+            "| Data flow | Sources | **The agent may** `push` the branch. |",
+        ):
+            with self.subTest(row=row):
+                self.assertEqual(verdicts(row), {FAIL})
+
     def test_findings_name_source_and_clause(self):
         findings = scan_permissions("Intro.\nThe agent may push the branch.", "gates.md")
         self.assertEqual(findings[0][1], "gates.md")

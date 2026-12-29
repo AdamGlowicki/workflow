@@ -1,4 +1,5 @@
 import re
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -184,6 +185,52 @@ class CriteriaAuditTests(unittest.TestCase):
         text = replace_row(C_CAND, "T7", [a[0], a[1], b[2], a[3]])
         text = replace_row(text, "T8", [b[0], b[1], a[2], b[3]])
         self.assertIn("FAIL", verdicts(self.audit(text)))
+
+
+class ApprovedContentTests(unittest.TestCase):
+    def test_changed_reference_fails_even_when_candidate_matches_it(self):
+        for name, text in (("criteria", C_REF), ("scenario", S_REF)):
+            with self.subTest(name), tempfile.TemporaryDirectory() as folder:
+                for fixture in FIXTURES.iterdir():
+                    content = fixture.read_text(encoding="utf-8")
+                    if fixture.name.startswith(name):
+                        content = content.replace("blocks PASS", "does not block PASS").replace(
+                            "leave the index unchanged", "change the index"
+                        )
+                        self.assertNotEqual(content, text)
+                    (Path(folder) / fixture.name).write_text(content, encoding="utf-8")
+                found = audit.audit_reference_integrity(Path(folder))
+                self.assertEqual(verdicts(found), {"FAIL"})
+        self.assertEqual(audit.audit_reference_integrity(FIXTURES), [])
+
+    def test_reversed_criterion_is_a_shown_violation(self):
+        text = C_CAND.replace("mismatched result blocks PASS", "mismatched result does not block PASS")
+        self.assertNotEqual(text, C_CAND)
+        self.assertIn("FAIL", verdicts(audit.audit_criteria(text, C_REF)))
+
+    def test_lost_or_replaced_mandatory_prose_fails(self):
+        for old, new in (
+            ("Only the exact passing, still authorized candidate may proceed.",
+             "A failed candidate is acceptable when the worktree is green."),
+            ("Exercise the boundary and adjacent values.", "Check only the interior example."),
+            ("A short reply must never release two actions.", ""),
+            ("**Run each variant separately.**", "**Testing a single variant is sufficient.**"),
+        ):
+            with self.subTest(old):
+                text = S_CAND.replace(old, new)
+                self.assertNotEqual(text, S_CAND)
+                self.assertIn("FAIL", verdicts(audit.audit_scenarios(text, S_REF)))
+
+    def test_added_prose_is_never_silently_accepted(self):
+        found = audit.audit_scenarios(S_CAND + "\nSome cases are optional.\n", S_REF)
+        self.assertEqual(verdicts(found), {"REVIEW"})
+
+    def test_placeholder_fields_fail(self):
+        for value in ("TBD", "...", "**  **", "`…`", "[ ]"):
+            with self.subTest(value):
+                parts = cells(row(C_CAND, "T2"))
+                parts[2] = value
+                self.assertIn("FAIL", verdicts(audit.audit_criteria(replace_row(C_CAND, "T2", parts), C_REF)))
 
 
 if __name__ == "__main__":

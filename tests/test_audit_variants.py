@@ -3,6 +3,7 @@ from collections import Counter
 from pathlib import Path
 
 import matrix_audit as audit
+from instruction_contract import combine
 from scenario_contract import parse_scenarios, validate_contract, validate_required_comparisons
 from test_scenario_contract import EXPECTED_RESPONSES
 
@@ -55,11 +56,8 @@ def verdict(text):
     except ValueError:
         return "FAIL"
     findings = audit.audit_scenarios(text, REFERENCE)
-    if validate_contract(scenarios, EXPECTED_RESPONSES) or validate_required_comparisons(text):
-        return "FAIL"
-    if any(f.verdict == "FAIL" for f in findings):
-        return "FAIL"
-    return "REVIEW" if findings else "PASS"
+    contract = validate_contract(scenarios, EXPECTED_RESPONSES) or validate_required_comparisons(text)
+    return combine([f.verdict for f in findings] + (["FAIL"] if contract else []))
 
 
 def variants():

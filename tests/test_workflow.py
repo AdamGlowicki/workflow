@@ -346,6 +346,55 @@ class WorkflowContractTests(unittest.TestCase):
                 with self.subTest(path=path.name, phrase=phrase):
                     self.assertNotIn(phrase, text)
 
+    def test_draft_and_report_approvals_are_separate_questions(self):
+        template = (ROOT / "templates/implementation.md").read_text(encoding="utf-8")
+        draft = template.split("### Task implementation draft")[1].split("## TDD case evidence")[0]
+        report = template.split("## Task report")[1].split("## Task gate reviews")[0]
+        self.assertIn("Czy zatwierdzasz draft v2 zadania T3?", draft)
+        self.assertNotIn("report", draft.split("| Decision question |")[1].split("|")[0])
+        self.assertIn("Czy akceptujesz wynik zadania T3 dla draftu v2 przedstawiony w raporcie R4?", report)
+
+    def test_no_document_offers_a_combined_fix_or_proceed_decision(self):
+        for path in ("README.md", "docs/features/agent-workflow/workflow-cycle.md"):
+            text = (ROOT / path).read_text(encoding="utf-8").lower()
+            for phrase in ("fix or proceed", "fixes/proceed"):
+                with self.subTest(path=path, phrase=phrase):
+                    self.assertNotIn(phrase, text)
+
+    def test_diagram_shows_the_owner_controlled_implementation_path(self):
+        graph = (ROOT / "docs/features/agent-workflow/workflow-cycle.md").read_text(encoding="utf-8")
+        order = [
+            "Submit versioned draft", "approves this draft", "RED:", "RED-01", "GREEN:",
+            "REFACTOR and VERIFY", "Task self-review 1", "accepts this report",
+            "Separate staging decision", "Separate commit decision", "Separate push decision",
+        ]
+        positions = [graph.find(step) for step in order]
+        self.assertNotIn(-1, positions, dict(zip(order, positions)))
+        self.assertEqual(positions, sorted(positions))
+        for clause in ("Stop: no edits", "consent for one named repair attempt"):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, graph)
+        self.assertNotRegex(graph, r"I -- No --> J\[Apply")
+
+    def test_resume_requires_only_records_due_in_full_workflow(self):
+        orchestrator = (ROOT / "agents/orchestrator.md").read_text(encoding="utf-8")
+        full = (ROOT / "instructions/full-workflow.md").read_text(encoding="utf-8")
+        self.assertIn("In FULL workflow, on resumption read `progress.md` first", orchestrator)
+        self.assertIn("before the first draft is submitted, a missing approved draft is not an error", full)
+
+    def test_operating_rule_sources_are_checked_during_discovery(self):
+        discovery = (ROOT / "skills/brainstorming/SKILL.md").read_text(encoding="utf-8")
+        grilling = (ROOT / "skills/grilling/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("check the sources of the owner decisions on `RED-01` and `FIX-01`", discovery)
+        self.assertIn("check that discovery covered", grilling)
+
+    def test_passive_signals_never_give_consent(self):
+        gates = (ROOT / "instructions/workflow-gates.md").read_text(encoding="utf-8")
+        self.assertIn(
+            "Silence, a tool's automatic acceptance, an agent note, a test result and elapsed time never give consent.",
+            gates,
+        )
+
     def test_rejection_after_pass_has_a_concrete_return_and_resume_procedure(self):
         flow = (ROOT / "instructions/full-workflow.md").read_text(encoding="utf-8").lower()
         gates = (ROOT / "instructions/workflow-gates.md").read_text(encoding="utf-8").lower()

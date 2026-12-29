@@ -32,7 +32,7 @@ For every task, submit and receive approval of the exact draft version before ed
 | Test and TDD plan | [Case ID, AC, inputs, observable result, independent expected-result source, defect detected, expected RED, GREEN, REFACTOR, and VERIFY] |
 | Final verification | [Exact commands, purpose, environment, output paths, side effects, evidence due stage, and capability assessment] |
 | Risks and alternatives | [Regressions, dependencies, open questions, and consequences] |
-| Decision question | [One yes/no question in Polish about one named action, naming this task, draft version and report; alternatives and consequences come before it] |
+| Decision question | [Alternatives and consequences first, then one yes/no question in Polish naming only this task and draft version, e.g. "Czy zatwierdzasz draft v2 zadania T3?"] |
 
 ## TDD case evidence
 
@@ -72,6 +72,7 @@ When a new file, path, responsibility, contract, dependency, or scope is needed,
 | Report revision / review round | [Unique report revision and current review round] |
 | Technical status / owner acceptance | [PASS / blocked / incomplete; acceptance pending / accepted / rejected] |
 | Next pending decision | [One specific decision, or none] |
+| Acceptance question | [Asked only once this report exists: one yes/no question in Polish, e.g. "Czy akceptujesz wynik zadania T3 dla draftu v2 przedstawiony w raporcie R4?"] |
 
 Summarize the goal, actual scope, changed paths and one responsibility per file. Compare every actual change with the approved draft and identify deviations or none. Link the case-level TDD evidence above.
 

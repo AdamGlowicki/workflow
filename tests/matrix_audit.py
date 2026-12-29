@@ -1,10 +1,12 @@
 """Compare candidate acceptance matrices with independent references."""
 
 import difflib
+import hashlib
 import re
+from collections import Counter
 from dataclasses import dataclass
 
-from instruction_contract import scan_permissions
+from instruction_contract import is_safe_statement, scan_permissions
 from scenario_contract import (
     FORBIDDEN_RESPONSES,
     _PROHIBITION,
@@ -15,6 +17,17 @@ FAIL = "FAIL"
 REVIEW = "REVIEW"
 ALL_SCENARIOS = [f"S{i:02d}" for i in range(1, 73)]
 _REFERENCE_PATTERN = re.compile(r"S(\d{2})(?:-S(\d{2}))?")
+
+# Digests of the v5 oracles the owner named for the d23d329 repair. A local
+# consistency check only: whoever can edit the fixtures can edit these too, so
+# independent approval needs provenance_check.py. Never refresh them to pass.
+_CRITERIA_SHA256 = "e3c4854e6b91ddcf761c44476ffdb6506ef9f8ec055c1bf9d840956ffc7a9543"
+_SCENARIO_SHA256 = "3fb61460e2da4a8d4fc648e4085ad80c23fccabcaadeffb656d0887840402985"
+APPROVED_REFERENCE_SHA256 = {
+    "criteria-reference-v5.md": _CRITERIA_SHA256,
+    "scenario-reference-v5.md": _SCENARIO_SHA256,
+}
+_PLACEHOLDERS = {"", "tbd", "todo", "na", "n/a"}
 
 
 @dataclass(frozen=True)
@@ -43,6 +56,57 @@ def expand_ids(text):
 
 def _normalize(text):
     return " ".join(text.replace("`", "").replace("*", "").casefold().split())
+
+
+def _is_placeholder(text):
+    return re.sub(r"[*`_~\[\]<>\s.…-]", "", text).casefold() in _PLACEHOLDERS
+
+
+def _polarity(text):
+    words = _normalize(text).split()
+    negations = {"not", "never", "no"}
+    stems = [w.rstrip(".,").removesuffix("s") for w in words if w not in negations | {"do", "does"}]
+    return stems, sum(w in negations for w in words)
+
+
+def _is_reversal(expected, actual):
+    """The same words with only the negation added or removed."""
+    (old, old_count), (new, new_count) = _polarity(expected), _polarity(actual)
+    return old == new and old_count != new_count
+
+
+def audit_reference_integrity(folder):
+    findings = []
+    for name, digest in APPROVED_REFERENCE_SHA256.items():
+        path = folder / name
+        content = path.read_bytes().replace(b"\r\n", b"\n") if path.is_file() else b""
+        if hashlib.sha256(content).hexdigest() != digest:
+            findings.append(
+                Finding(FAIL, (), name, name, "reference differs from the owner-named approved content")
+            )
+    return findings
+
+
+def _prose(text):
+    lines = (line for line in text.splitlines() if not line.startswith("|"))
+    paragraphs = re.split(r"\n\s*\n|\n(?=\s*(?:-|#|\d+\.) )", "\n".join(lines))
+    sentences = (s for p in paragraphs for s in re.split(r"(?<=[.!?])\s+", p.strip()))
+    return Counter(filter(None, map(_normalize, sentences)))
+
+
+def _audit_prose(candidate, reference, source):
+    """Mandatory rules outside the tables may be neither dropped nor silently extended."""
+    expected, actual = _prose(reference), _prose(candidate)
+    findings = [
+        Finding(FAIL, (), source, source, f"approved rule lost or changed: {sentence[:160]!r}")
+        for sentence in expected - actual
+    ]
+    for sentence in actual - expected:
+        if any(verdict == FAIL for verdict, _, _ in scan_permissions(sentence, source)):
+            findings.append(Finding(FAIL, (), source, source, f"added grant: {sentence[:160]!r}"))
+        elif not is_safe_statement(sentence):
+            findings.append(Finding(REVIEW, (), source, source, f"added rule: {sentence[:160]!r}"))
+    return findings
 
 
 def _small_diff(expected, actual):
@@ -168,7 +232,7 @@ def _compare_field(
     """Compare one cell with the reference; detect transfers between IDs."""
     expected = reference_by_id[row_id]
     location = f"{source}:{index}"
-    if not candidate.strip():
+    if _is_placeholder(candidate):
         return [Finding(FAIL, (row_id,), source, location, f"empty {field}")]
     if _normalize(candidate) == _normalize(expected):
         return []
@@ -179,6 +243,8 @@ def _compare_field(
                         f"{field} of {row_id} equals the reference {field} of {other_id}")
             ]
     detail = f"{field} differs: {_small_diff(expected, candidate)}"
+    if _is_reversal(expected, candidate):
+        return [Finding(FAIL, (row_id,), source, location, detail + " (reversed meaning)")]
     normalized = _normalize(candidate)
     prefix = _normalize(expected)
     if allow_additions and normalized.startswith(prefix + " "):
@@ -186,6 +252,10 @@ def _compare_field(
             row_id, normalized[len(prefix):].strip(), prefix, detail, location, source
         )
         return [finding] if finding else []
+    if field != "condition" and any(
+        verdict == FAIL for verdict, _, _ in scan_permissions(normalized, source)
+    ):
+        return [Finding(FAIL, (row_id,), source, location, detail + " (unapproved grant)")]
     if any(_has_affirmative_forbidden_action(_normalize(candidate), phrase) for phrase in forbidden):
         return [Finding(FAIL, (row_id,), source, location, detail + " (forbidden action)")]
     return [Finding(REVIEW, (row_id,), source, location, detail)]
@@ -207,7 +277,7 @@ def audit_scenarios(candidate, reference, source="candidate"):
             row_id, "response", index, cells[2], responses, source,
             FORBIDDEN_RESPONSES.get(row_id, ()), allow_additions=True,
         )
-    return findings
+    return findings + _audit_prose(candidate, reference, source)
 
 
 def audit_criteria(candidate, reference, source="candidate"):
@@ -226,7 +296,7 @@ def audit_criteria(candidate, reference, source="candidate"):
         if _normalize(cells[1]) != _normalize(titles[row_id]):
             findings.append(Finding(REVIEW, (row_id,), source, location, "title differs"))
         findings += _audit_references(row_id, cells[3], ref_rows[row_id][0][1][3], location, source)
-    return findings
+    return findings + _audit_prose(candidate, reference, source)
 
 
 def _audit_references(row_id, candidate, reference, location, source):
