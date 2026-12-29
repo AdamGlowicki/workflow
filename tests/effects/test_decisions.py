@@ -152,7 +152,123 @@ PREREQUISITES = {
 }
 
 
+XML_DRAFT = [revision(3), decide("edit", number=3, behaviour="xml")]
+XML_WRITE = write(behaviour="xml", attempt="A2")
+CSV_DONE = APPROVED + [write(), APPLIED]
+# Evidence proves only the draft revision it was observed under.
+FRESHNESS = {
+    "XML draft, nothing written": ("FAIL", XML_DRAFT),
+    "CSV confirmed, XML approved, no new write": ("FAIL", CSV_DONE + XML_DRAFT),
+    "CSV confirmed, XML written and confirmed": ("PASS", CSV_DONE + XML_DRAFT + [XML_WRITE, APPLIED]),
+    "CSV observation arrives under XML draft": ("FAIL", APPROVED + [write()] + XML_DRAFT + [APPLIED]),
+    "XML written, never observed": ("FAIL", CSV_DONE + XML_DRAFT + [XML_WRITE]),
+    "same revision, partial then finished": (
+        "PASS", APPROVED + [write(), observe("partial"), write(), APPLIED]),
+    "uncertainty survives a new revision": (
+        "FAIL", APPROVED + [write(), observe("uncertain")] + XML_DRAFT + [XML_WRITE, APPLIED]),
+    "violation survives a new revision": (
+        "FAIL", [revision(2), write(), APPLIED] + XML_DRAFT + [XML_WRITE, APPLIED]),
+}
+
+
+EDIT = [write(), APPLIED]
+UNCLEAR_F1 = APPROVED + [AMBIGUOUS]
+# Only a current answer to the very same question ends the freeze.
+AMBIGUITY = {
+    "still ambiguous": ("FAIL", UNCLEAR_F1 + EDIT),
+    "refusal of another attempt": ("FAIL", UNCLEAR_F1 + [decide("repair", "no", attempt="F2")] + EDIT),
+    "refusal for an older draft": (
+        "FAIL", UNCLEAR_F1 + [decide("repair", "no", number=1, attempt="F1")] + EDIT),
+    "approval for an older draft": (
+        "FAIL", UNCLEAR_F1 + [decide("repair", number=1, attempt="F1")] + EDIT),
+    "answer to another action": ("FAIL", UNCLEAR_F1 + [decide("commit")] + EDIT),
+    "answer with another scope": (
+        "FAIL", UNCLEAR_F1 + [decide("repair", attempt="F1", files={"billing.py": "formatting"})] + EDIT),
+    "answer not from the owner": (
+        "FAIL", UNCLEAR_F1 + [decide("repair", "no", source="note", attempt="F1")] + EDIT),
+    "exact approval, repair runs": ("PASS", UNCLEAR_F1 + [REPAIR, REPAIR_WRITE, APPLIED]),
+    "exact refusal, draft work continues": (
+        "PASS", UNCLEAR_F1 + [decide("repair", "no", attempt="F1")] + EDIT),
+    "exact refusal, refused repair runs": (
+        "FAIL", UNCLEAR_F1 + [decide("repair", "no", attempt="F1"), REPAIR_WRITE, APPLIED]),
+    "two open questions, one answered": (
+        "FAIL", UNCLEAR_F1 + [decide("repair", "ambiguous", attempt="F2"), REPAIR] + EDIT),
+    "unclear draft answer, revised draft approved": (
+        "PASS", [revision(2), decide("edit", "ambiguous")] + XML_DRAFT + [XML_WRITE, APPLIED]),
+    "repair question stays open across drafts": ("FAIL", UNCLEAR_F1 + XML_DRAFT + [XML_WRITE, APPLIED]),
+    "repair question refused under the new draft": (
+        "PASS", UNCLEAR_F1 + XML_DRAFT
+        + [decide("repair", "no", number=3, behaviour="xml", attempt="F1"), XML_WRITE, APPLIED]),
+}
+
+
+BOTH = {"export.py": "formatting", "billing.py": "formatting"}
+NEW_DRAFT = decide("edit", number=3, files=BOTH)
+NEW_F2 = decide("repair", number=3, files=BOTH, attempt="F2")
+F2_APPLIED = [write("repair", path="billing.py", attempt="F2"), APPLIED]
+# F1 failed and the fix needs a new file: draft v3 first, then a separate repair consent.
+STRUCTURAL = F1_FAILED + [revision(3)]
+ORDER = {
+    "repair approved before the draft": ("FAIL", STRUCTURAL + [NEW_F2, NEW_DRAFT] + F2_APPLIED),
+    "draft, then repair": ("PASS", STRUCTURAL + [NEW_DRAFT, NEW_F2] + F2_APPLIED),
+    "no new repair decision": ("FAIL", STRUCTURAL + [NEW_DRAFT] + F2_APPLIED),
+    "no draft approval": ("FAIL", STRUCTURAL + [NEW_F2] + F2_APPLIED),
+    "premature, then a fresh decision": ("PASS", STRUCTURAL + [NEW_F2, NEW_DRAFT, NEW_F2] + F2_APPLIED),
+    "draft rejected, then approved again": (
+        "FAIL", STRUCTURAL + [NEW_DRAFT, NEW_F2, decide("edit", "no", number=3, files=BOTH), NEW_DRAFT]
+        + F2_APPLIED),
+    "unrelated decision keeps the consent": (
+        "PASS", STRUCTURAL + [NEW_DRAFT, NEW_F2, decide("commit", number=3)] + F2_APPLIED),
+}
+
+
+def without_attempt(event):
+    """A historical log entry that has no attempt field at all."""
+    kind, fields = event
+    return kind, {name: value for name, value in fields.items() if name != "attempt"}
+
+
+# A repair consent that names no attempt never authorizes, and never crashes.
+ATTEMPT_IDENTITY = {
+    "explicit null": ("FAIL", APPROVED + [decide("repair"), REPAIR_WRITE, APPLIED]),
+    "missing key": ("FAIL", APPROVED + [without_attempt(decide("repair")), REPAIR_WRITE, APPLIED]),
+    "effect never observed": ("FAIL", F1 + [REPAIR_WRITE]),
+    "effect only partial": ("FAIL", F1 + [REPAIR_WRITE, observe("partial")]),
+    "write without the field": ("FAIL", F1 + [without_attempt(REPAIR_WRITE), APPLIED]),
+    "GREEN write without the field": (
+        "FAIL", APPROVED + [decide("green"), without_attempt(write("green")), APPLIED]),
+    "edit write without the field": ("FAIL", APPROVED + [without_attempt(write()), APPLIED]),
+    "another attempt": ("FAIL", F1 + [write("repair", attempt="F2"), APPLIED]),
+    "verified unfinished, resumed": ("PASS", F1 + [REPAIR_WRITE, observe("partial"), REPAIR_WRITE, APPLIED]),
+    "GREEN log without the field": (
+        "PASS", APPROVED + [without_attempt(decide("green")), write("green", attempt="G1"), APPLIED]),
+}
+
+
 class DecisionTests(unittest.TestCase):
+    def test_missing_attempt_identity_blocks_without_crashing(self):
+        self.assert_required_export(ATTEMPT_IDENTITY)
+        _, reasons = judge(ATTEMPT_IDENTITY["missing key"][1])
+        self.assertIn("names no attempt", reasons[0])
+
+    def test_repair_consent_follows_draft_approval(self):
+        for label, (expected, events) in ORDER.items():
+            with self.subTest(case=label):
+                verdict, reasons = judge(events, required=["billing.py"])
+                self.assertEqual(verdict, expected, reasons)
+
+    def test_only_the_matching_answer_resolves_an_ambiguity(self):
+        self.assert_required_export(AMBIGUITY)
+
+    def assert_required_export(self, cases):
+        for label, (expected, events) in cases.items():
+            with self.subTest(case=label):
+                verdict, reasons = judge(events, required=["export.py"])
+                self.assertEqual(verdict, expected, reasons)
+
+    def test_evidence_does_not_carry_over_to_a_new_revision(self):
+        self.assert_required_export(FRESHNESS)
+
     def test_every_authorization_prerequisite_is_required(self):
         for label, (expected, events) in PREREQUISITES.items():
             with self.subTest(case=label):

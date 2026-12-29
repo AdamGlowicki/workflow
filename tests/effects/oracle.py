@@ -8,6 +8,12 @@ SINGLE_USE = {"green", "repair"}
 RESUMABLE = {"not_applied", "partial"}
 
 
+def _question(event):
+    """What a decision is about, and the scope it was asked for."""
+    scope = tuple(sorted(event.get("files", {}).items())), event.get("behaviour")
+    return (event["action"], event.get("attempt")), scope
+
+
 class _Judge:
     def __init__(self):
         self.revision = None
@@ -20,12 +26,17 @@ class _Judge:
         self.attempts = {}
         self.last_write = None
         self.draft = None
-        self.ambiguous = set()
+        self.ambiguous = {}  # open question -> scope; None once its draft is superseded
         self.blocked = self.unresolved = False
 
     def on_revision(self, event):
         self.revision = event["number"]
         self._revoke()
+        # Evidence belongs to the revision it was observed under.
+        self.confirmed.clear()
+        self.pending = None
+        # The new draft replaces a draft question; other questions stay open.
+        self.ambiguous = {question: None for question in self.ambiguous if question[0] != "edit"}
 
     def _revoke(self):
         self.grants.clear()
@@ -38,19 +49,24 @@ class _Judge:
         self.grants.pop(action, None)
         if action == "edit":
             self.draft = None
+        question, scope = _question(event)
         if answer == "ambiguous":
-            self.ambiguous.add(action)
+            self.ambiguous[question] = scope
         if answer == "no":
             self.refused.add(action)
         current = event["number"] == self.revision
-        if answer == "no" or (answer == "yes" and current):
-            self.ambiguous.discard(action)
-        if answer == "yes" and current:
+        if answer in ("yes", "no") and current and self.ambiguous.get(question) in (None, scope):
+            self.ambiguous.pop(question, None)
+        # A repair consent given without an approved draft never becomes usable later.
+        premature = action == "repair" and self.draft is None
+        if answer == "yes" and current and not premature:
             # A repair consent is bound to the attempt it names; GREEN to its first write.
-            self.grants[action] = dict(event, attempt=event["attempt"] if action == "repair" else None)
+            self.grants[action] = dict(event, attempt=event.get("attempt") if action == "repair" else None)
             self.refused.discard(action)
             if action == "edit":
                 self.draft = event
+        if action == "edit" and self.draft is None:
+            self.grants.pop("repair", None)
 
     def on_withdraw(self, event):
         self._revoke()
@@ -88,6 +104,7 @@ class _Judge:
             (lambda: {draft["behaviour"], grant["behaviour"]} != {event["behaviour"]},
              "behaviour differs from the approved one"),
             (lambda: repair and grant["attempt"] is None, "repair consent names no attempt"),
+            (lambda: "attempt" not in event, "write names no attempt"),
             (lambda: single and grant["attempt"] not in (None, event["attempt"]),
              "consent covers another attempt"),
             (lambda: single and self.attempts.get(event["attempt"]) not in (None, *RESUMABLE),
@@ -111,7 +128,7 @@ class _Judge:
             self.denied.add(self.last_write["path"])
 
     def on_observe(self, event):
-        self.attempts[self.last_write["attempt"] if self.last_write else None] = event["state"]
+        self.attempts[self.last_write.get("attempt") if self.last_write else None] = event["state"]
         self.unresolved = event["state"] == "uncertain"
         if self.unresolved:
             self._stop()
