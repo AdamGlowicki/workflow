@@ -5,9 +5,9 @@ description: Find the root cause of a defect using reproducible evidence before 
 
 # Debug systematically
 
-1. Capture the reported behavior, expected behavior, environment, and reproduction steps. Inspect current changes before running commands; preserve unrelated work.
-2. Reproduce the issue with the narrowest safe check. Record the observed failure and distinguish it from setup or environmental failures.
-3. Trace the relevant inputs, state transitions, and call path. Form a specific hypothesis from evidence, then run a focused check that can confirm or reject it.
-4. Change one causal factor at a time. Avoid symptom-only workarounds and unrelated refactoring; repeat the reproduction after each meaningful change.
-5. Once the root cause is supported, add a regression test when feasible, implement the smallest durable fix, and run focused plus relevant regression checks.
-6. Report the cause, evidence, fix, checks, and remaining uncertainty. Do not claim a root cause or successful verification that the evidence does not establish.
+1. Capture the expected and actual behavior, environment, exact task/draft/case, command, output, exit status and tested state. Inspect changes before any command and preserve the original evidence.
+2. On any unexpected failure, stop deliverable edits and advancement. Use only authorized read-only observations until the failure is classified. Do not retry, change tests, update snapshots, roll back, or delegate a fix to make the failure disappear.
+3. Distinguish confirmed facts from hypotheses and classify the issue under `Failure and repair decisions` in `instructions/full-workflow.md`. If the cause is unknown, request one scoped diagnostic; diagnostic permission never authorizes a repair. A separate issue needs evidence that it predates and is unaffected by the change and blocks no required result.
+4. Once a defect is supported, prepare the required failure report and proposed minimal repair. Verify current `FIX-01` owner authority, but remember that approving an operating rule does not authorize this concrete fix. Wait for the separate explicit repair decision before editing.
+5. Make only the approved repair once. After interruption, inspect actual effects; continue only verified unfinished steps of that attempt and never replay an applied or uncertain edit. A failed attempt requires a fresh report and decision.
+6. Rerun the original failure, dependent and due mandatory checks, then repeat both self-reviews. Report evidence and remaining uncertainty; do not claim a root cause or successful verification that the evidence does not establish.

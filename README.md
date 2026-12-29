@@ -54,6 +54,8 @@ Cloning this repository directly inside another repository creates a nested Git 
 
 Run `python3 tests/test_workflow.py` from this directory. The checks cover repository structure and key cross-file workflow contracts; they do not prove an agent will obey the instructions.
 
+Run `python3 -m unittest discover -s tests` to include per-scenario contract checks against the independent Section 22 reference in `tests/fixtures/scenario-matrix-v5.md`. Those checks detect missing or duplicate rows, missing expected outcomes, explicit known contradictory-action probes, and missing required comparison clauses. They validate the written contract only, not observed agent behavior.
+
 ## Global Copilot instructions for WebStorm
 
 To guide Copilot across workspaces without adding workflow instructions to every project, see [`new-project-config/global-copilot-instructions.md`](new-project-config/global-copilot-instructions.md). The PowerShell installer places a short starter in the configured global instructions directory and points it to this repository's `AGENTS.md`.

@@ -17,7 +17,19 @@
 
 ## Requirements and acceptance criteria
 
-- [ ] [Requirement and observable way to verify it]
+Give every material requirement and acceptance criterion a stable, unique ID. Trace each criterion to its requirement and record how its expected result will be verified.
+
+### Requirement register
+
+| Requirement ID | Requirement | Source and reference | Status: `proposed` / `pending decision` / `confirmed` / `rejected` / `superseded` | Acceptance criterion IDs |
+| --- | --- | --- | --- | --- |
+| REQ-001 | [One observable requirement] | [User reply, document section, or source path and symbol/lines; write `unknown` when unresolved] | [Status] | [AC-001] |
+
+### Acceptance criteria
+
+| Acceptance criterion ID | Requirement ID(s) | Preconditions | Action | Observable expected result | Prohibited behavior | Verification method | Planned task | Evidence when due |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-001 | REQ-001 | [Starting state] | [Input or action] | [Independently observable result] | [Forbidden effects or `none identified`] | [Check and independent expected-result source] | [Task ID or `not yet assigned`] | [PLANNED until due; then evidence reference] |
 
 ## Constraints and dependencies
 
@@ -27,9 +39,15 @@
 
 - [Assumption and impact, option, or open question]
 
-## Confirmed decisions
+## Decisions and provenance
 
-- [Decision, rationale, and source; retain superseded decisions as history]
+Keep proposals separate from owner decisions. A proposal, summary, test result, repository record, or agent statement is not evidence of owner approval.
+
+| Decision ID | Revision | Related requirement / AC IDs | Proposal or exact decision | Status: `proposed` / `pending decision` / `confirmed` / `rejected` / `superseded` | Source and reference | Rationale, consequences, and superseded decision |
+| --- | --- | --- | --- | --- | --- | --- |
+| D-001 | [Revision] | [REQ-001 / AC-001] | [Label a proposed outcome as a proposal; for a decision preserve the owner's meaning] | [Status] | [For an owner decision, the original reply or verifiable conversation reference; otherwise `none`] | [Reason and impact] |
+
+Use `unknown` for a material fact whose source has not been verified. Cite repository facts with a path and symbol or line range, or cite the applicable command and tested revision. Do not mark a decision `confirmed` without an attributable, current owner reply.
 
 ## Topic checkpoints
 

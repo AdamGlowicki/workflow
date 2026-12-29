@@ -43,6 +43,369 @@ def full_workflow_instructions():
 
 
 class WorkflowContractTests(unittest.TestCase):
+    def test_requirement_register_has_traceable_ids_and_provenance(self):
+        requirements = (ROOT / "templates/requirements.md").read_text(encoding="utf-8")
+        brainstorming = (ROOT / "skills/brainstorming/SKILL.md").read_text(encoding="utf-8")
+
+        self.assertIn("## Requirement register", requirements)
+        self.assertIn("| Requirement ID |", requirements)
+        self.assertIn("| Acceptance criterion ID |", requirements)
+        self.assertIn("| Decision ID |", requirements)
+        self.assertIn("Source and reference", requirements)
+        self.assertIn("Status: `proposed` / `pending decision` / `confirmed` / `rejected` / `superseded`", requirements)
+        self.assertIn("A proposal is not an owner decision", brainstorming)
+        self.assertIn("For every factual claim that affects a decision", brainstorming)
+
+    def test_grilling_has_versioned_behavior_boundary(self):
+        grilling = (ROOT / "templates/grilling.md").read_text(encoding="utf-8")
+        skill = (ROOT / "skills/grilling/SKILL.md").read_text(encoding="utf-8")
+
+        self.assertIn("## Versioned behavior summary", grilling)
+        for field in (
+            "Decision ID", "Revision", "Requirement / AC IDs", "Decision status",
+            "Actor, preconditions, and trigger", "Permitted observable result and side effects",
+            "Limits, exclusions, and invariants", "Positive evidence", "Counterexample",
+            "Open issue and affected tasks", "Owner decision source",
+        ):
+            with self.subTest(field=field):
+                self.assertIn(field, grilling)
+        self.assertIn("Keep the full requirement and acceptance-criterion definitions in `requirements.md`", skill)
+        self.assertIn("approval applies only to the identified revision", skill)
+        self.assertIn("Do not begin design with a material open issue", skill)
+
+    def test_plan_defines_atomic_task_contract_and_evidence_timing(self):
+        plan = (ROOT / "templates/plan.md").read_text(encoding="utf-8")
+        planning = (ROOT / "skills/planning/SKILL.md").read_text(encoding="utf-8")
+
+        task = plan.split("### T1.", 1)[1].split("\n## ", 1)[0]
+        for field in (
+            "independently measurable outcome", "Requirement IDs", "Acceptance criterion IDs",
+            "Authorized observable effects", "Source decision IDs", "Exclusions and invariants",
+            "Preconditions", "Action", "Observable expected result",
+            "Independent expected-result source", "Evidence due stage",
+        ):
+            with self.subTest(field=field):
+                self.assertIn(field, task)
+        self.assertIn("A task without an independently measurable outcome is not ready for approval", planning)
+        self.assertIn("Keep future evidence `PLANNED` until it is due and actually observed", planning)
+
+    def test_progress_checkpoint_recovers_decision_and_attempt_state(self):
+        progress = (ROOT / "templates/progress.md").read_text(encoding="utf-8")
+        instructions = (ROOT / "instructions/full-workflow.md").read_text(encoding="utf-8")
+
+        for field in (
+            "Active task ID:", "Active acceptance criteria and case IDs:",
+            "Grilling status and approved revision:", "Current TDD phase and round:",
+            "Pending decision type:", "Decision source:",
+            "Applicable draft version:", "Report revision:", "Repair proposal and attempt:",
+            "First GREEN attempt state:", "Authorization status:", "Last verified effect:",
+        ):
+            with self.subTest(field=field):
+                self.assertIn(field, progress)
+        self.assertIn("Next action: [the single action currently permitted", progress)
+        self.assertIn("Latest gate: [last verified gate, decision and source", progress)
+        self.assertIn("Use `not yet due` only before a field applies", progress)
+        self.assertIn("Use `missing` when a value already required at this stage", progress)
+        self.assertIn("Ambiguous or superseded replies", instructions)
+        self.assertIn("freeze all writes, including checkpoints", instructions)
+        self.assertIn("Present an unpersisted checkpoint in the main conversation", instructions)
+        self.assertIn("Do not run tests, delegate, or perform the disputed action", instructions)
+
+    def test_implementation_draft_precedes_every_deliverable_edit(self):
+        implementation = (ROOT / "templates/implementation.md").read_text(encoding="utf-8")
+        skill = (ROOT / "skills/implementation/SKILL.md").read_text(encoding="utf-8")
+        role = (ROOT / "agents/implementer.md").read_text(encoding="utf-8")
+        instructions = (ROOT / "instructions/full-workflow.md").read_text(encoding="utf-8")
+
+        self.assertIn("## Task implementation draft", implementation)
+        for field in (
+            "Task ID", "Draft version", "Related decisions", "Exclusions and invariants",
+            "Proposed file structure", "File responsibilities", "Data flow",
+            "Baseline and deferred checks", "Test and TDD plan", "Final verification",
+            "Risks", "Owner decision source",
+        ):
+            with self.subTest(field=field):
+                self.assertIn(field, implementation)
+        self.assertIn("before creating or editing any deliverable", skill)
+        self.assertIn("including tests, fixtures, templates, or configuration", skill)
+        self.assertIn("wait for explicit approval of that exact version", role)
+        self.assertIn("A new path, responsibility, contract, dependency or scope requires a revised draft", instructions)
+
+    def test_quality_standards_block_mixed_responsibilities(self):
+        instructions = (ROOT / "instructions/full-workflow.md").read_text(encoding="utf-8")
+        implementation = (ROOT / "skills/implementation/SKILL.md").read_text(encoding="utf-8")
+        review = (ROOT / "skills/code-review/SKILL.md").read_text(encoding="utf-8")
+
+        self.assertIn("## Implementation quality\n", instructions)
+        quality = instructions.split("## Implementation quality\n", 1)[1].split("\n## ", 1)[0]
+        for principle in ("KISS", "DRY", "SRP", "YAGNI", "one cohesive responsibility"):
+            with self.subTest(principle=principle):
+                self.assertIn(principle, quality)
+        self.assertIn("Apply `Implementation quality`", implementation)
+        self.assertIn("A proposed file that combines independent responsibilities blocks draft approval", quality)
+        self.assertIn("Recheck KISS, DRY, SRP, and YAGNI", review)
+
+    def test_branching_and_dependency_contract_preserves_decision_shapes(self):
+        instructions = (ROOT / "instructions/full-workflow.md").read_text(encoding="utf-8")
+        implementation_draft = (ROOT / "templates/implementation.md").read_text(encoding="utf-8")
+        review = (ROOT / "skills/code-review/SKILL.md").read_text(encoding="utf-8")
+
+        quality = instructions.split("## Implementation quality\n", 1)[1].split("\n## ", 1)[0]
+        for clause in (
+            "one discrete key selects a value",
+            "dictionary or lookup table",
+            "map the key to small named functions",
+            "direct guard clause",
+            "overlapping predicates",
+            "preserve explicit precedence",
+            "unknown keys",
+            "allowed and prohibited dependencies",
+            "dependency cycles",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, quality)
+        self.assertIn("Branching logic and dependency direction", implementation_draft)
+        self.assertIn("selection logic", review)
+
+    def test_behavior_changes_require_valid_red_and_verified_authority(self):
+        tdd = (ROOT / "skills/test-driven-development/SKILL.md").read_text(encoding="utf-8")
+        implementation = (ROOT / "skills/implementation/SKILL.md").read_text(encoding="utf-8")
+        role = (ROOT / "agents/implementer.md").read_text(encoding="utf-8")
+        gates = (ROOT / "instructions/workflow-gates.md").read_text(encoding="utf-8")
+
+        for clause in (
+            "every behavior change and bug fix",
+            "Markdown instruction",
+            "current approved behavior",
+            "approved task-draft version for this case",
+            "test actually ran",
+            "failed for the predicted reason",
+            "no unrelated failure",
+            "RED-01",
+            "FIX-01",
+            "owner decision",
+            "one case at a time",
+            "unexpected initial GREEN",
+        ):
+            with self.subTest(clause=clause):
+                self.assertTrue(clause.lower() in (tdd + implementation + role + gates).lower(), clause)
+        self.assertNotIn("where a focused test can express the expected result", implementation)
+        self.assertNotIn("when a focused test can express the expected result", role)
+
+    def test_case_cycles_and_interrupted_green_attempts_do_not_replay(self):
+        tdd = (ROOT / "skills/test-driven-development/SKILL.md").read_text(encoding="utf-8")
+        implementation = (ROOT / "templates/implementation.md").read_text(encoding="utf-8")
+        progress = (ROOT / "templates/progress.md").read_text(encoding="utf-8")
+
+        for clause in (
+            "one case at a time",
+            "Do not begin the next case until this case is green",
+            "attempt cannot be restarted using the same RED",
+            "verify it without applying it again",
+            "continue only demonstrably unfinished steps",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause.lower(), tdd.lower())
+        self.assertIn("First GREEN attempt state:", progress)
+        self.assertIn("Last verified effect:", progress)
+        self.assertIn("| Case ID / AC |", implementation)
+        self.assertIn("GREEN attempt authorization and state", implementation)
+
+    def test_unexpected_failures_block_edits_until_scoped_repair_approval(self):
+        instructions = (ROOT / "instructions/full-workflow.md").read_text(encoding="utf-8")
+        gates = (ROOT / "instructions/workflow-gates.md").read_text(encoding="utf-8")
+        debugging = (ROOT / "skills/systematic-debugging/SKILL.md").read_text(encoding="utf-8")
+        template = (ROOT / "templates/implementation.md").read_text(encoding="utf-8")
+        combined = (instructions + gates + debugging).lower()
+
+        self.assertIn("## Failure and repair decisions", instructions)
+        for clause in (
+            "blocks all deliverable edits",
+            "diagnostic permission does not authorize a repair",
+            "repair approval covers one named attempt",
+            "a failed f1 requires a new report and a fresh decision for f2",
+            "a failed green cannot be reclassified as expected red",
+            "repeat both self-reviews",
+            "confirmed facts from hypotheses",
+            "fix-01",
+        ):
+            with self.subTest(clause=clause):
+                self.assertTrue(clause in combined, clause)
+        self.assertIn("## Failure report", template)
+        for field in ("Evidence", "Supported cause", "Recommended repair", "Attempt", "Checks to rerun"):
+            with self.subTest(field=field):
+                self.assertIn(field, template)
+
+    def test_test_expectations_are_independent_and_mutations_are_isolated(self):
+        tdd = (ROOT / "skills/test-driven-development/SKILL.md").read_text(encoding="utf-8")
+
+        for clause in (
+            "independent source for the expected result",
+            "Do not derive an expected value from the production code under test",
+            "Do not mock the behavior the test is intended to verify",
+            "Mutation checks require prior owner agreement",
+            "use a disposable isolated copy",
+            "establish that the unchanged baseline passes",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause.lower(), tdd.lower())
+
+    def test_task_report_dod_and_git_authority_are_separate(self):
+        gates = (ROOT / "instructions/workflow-gates.md").read_text(encoding="utf-8")
+        implementation = (ROOT / "templates/implementation.md").read_text(encoding="utf-8")
+        progress = (ROOT / "templates/progress.md").read_text(encoding="utf-8")
+        combined = (gates + implementation + progress).lower()
+
+        for clause in (
+            "report revision",
+            "evidence per ac",
+            "compare the actual change set with the approved draft",
+            "forward check",
+            "reverse check",
+            "skipped, stale, fabricated, or mismatched required result blocks pass",
+            "**staging** requires separate explicit permission",
+            "commit approval does not authorize staging or push",
+            "**push** always requires separate explicit authorization",
+            "verify the full index content, modes",
+            "candidate tree",
+            "dependencies and other relevant files outside the proposed paths",
+            "isolated copy",
+            "a rejected result keeps the task open",
+        ):
+            with self.subTest(clause=clause):
+                self.assertTrue(clause in combined, clause)
+        self.assertIn("## Task report", implementation)
+        self.assertIn("## Task staging decisions", implementation)
+        self.assertIn("## Task commit decisions", implementation)
+
+    def test_resume_revalidates_decisions_scope_and_evidence_freshness(self):
+        workflow = (ROOT / "instructions/full-workflow.md").read_text(encoding="utf-8")
+        progress = (ROOT / "templates/progress.md").read_text(encoding="utf-8")
+        implementation = (ROOT / "skills/implementation/SKILL.md").read_text(encoding="utf-8")
+        combined = (workflow + progress + implementation).lower()
+
+        for clause in (
+            "recheck the exact owner decision against the current pending question",
+            "compare the approved draft with the actual branch and working tree",
+            "mark evidence stale if a relevant input, dependency, configuration, generated input, tested revision or test environment changed",
+            "prior approvals remain historical and do not authorize work on a superseding draft",
+            "keep the task blocked when freshness cannot be established",
+            "freshness status: [current / stale / unverifiable / not yet due]",
+            "decision freshness checked:",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, combined)
+
+    def test_regressions_invalidate_dependent_evidence_and_route_to_earliest_affected_stage(self):
+        workflow = (ROOT / "instructions/full-workflow.md").read_text(encoding="utf-8")
+        verification = (ROOT / "skills/verification/SKILL.md").read_text(encoding="utf-8")
+        template = (ROOT / "templates/verification.md").read_text(encoding="utf-8")
+        combined = (workflow + verification + template).lower()
+
+        for clause in (
+            "block advancement on any failed integration or regression check",
+            "identify the earliest stage whose approved artifact must change",
+            "requirements or design changes return to architecture",
+            "plan-only changes return to planning",
+            "an in-scope implementation defect remains an implementation task",
+            "invalidate every dependent check and review, but preserve independent evidence",
+            "rerun the original failing check and all dependent integration checks",
+            "map the failing result to the originating change",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, combined)
+
+    def test_delegation_requires_verified_isolation_and_returns_authority_to_main_agent(self):
+        workflow = (ROOT / "instructions/full-workflow.md").read_text(encoding="utf-8")
+        orchestration = (ROOT / "agents/orchestrator.md").read_text(encoding="utf-8")
+        coordination = (ROOT / "skills/agent-coordination/SKILL.md").read_text(encoding="utf-8")
+        progress = (ROOT / "templates/progress.md").read_text(encoding="utf-8")
+        combined = (workflow + orchestration + coordination + progress).lower()
+
+        for clause in (
+            "explicitly authorized the relevant delegation",
+            "enforced read-only context or an isolated snapshot with no write path",
+            "analysis and review only",
+            "the main agent is the only writer",
+            "the only agent that asks the user decision questions",
+            "a delegate must never implement, repair, change records, commit, push",
+            "approve a gate",
+            "returns `needs_decision`",
+            "a delegate's suggestion is a proposal only",
+            "verify effective terminal, file, git, network, and connector permissions",
+            "reconcile the before-and-after state",
+            "pending → returned → reconciled",
+            "permitted files",
+            "required evidence",
+            "return condition",
+        ):
+            with self.subTest(clause=clause):
+                self.assertTrue(clause in combined, clause)
+        self.assertIn("Permission verification:", progress)
+
+    def test_progressive_disclosure_uses_authoritative_sources_without_mode_leakage(self):
+        entry = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        workflow = (ROOT / "instructions/full-workflow.md").read_text(encoding="utf-8")
+        orchestration = (ROOT / "agents/orchestrator.md").read_text(encoding="utf-8")
+        progress = (ROOT / "templates/progress.md").read_text(encoding="utf-8")
+        modes = entry.split("## Choose a mode first\n", 1)[1].split("\n## ", 1)[0]
+
+        self.assertIn("Use `AGENTS.md` for mode selection and feature catalog rules", orchestration)
+        self.assertIn("Use `instructions/full-workflow.md` for FULL workflow routing, resume and recovery", orchestration)
+        self.assertIn("Do not load all skills, templates, or feature documents in advance", workflow)
+        self.assertIn("without loading workflow skills or templates", modes)
+        self.assertIn("The full workflow's stages, progress records, and two-review gates do not apply", modes)
+        self.assertIn("not yet due", progress)
+        self.assertIn("Use `instructions/workflow-gates.md` before the relevant task or stage gate", orchestration)
+        self.assertNotIn("For a new full-workflow change, start with requirements discovery", orchestration)
+        self.assertNotIn("Apply the feature catalog rules in `AGENTS.md`", orchestration)
+
+    def test_cross_stage_trace_and_permission_outcomes_have_one_evidence_chain(self):
+        requirements = (ROOT / "templates/requirements.md").read_text(encoding="utf-8")
+        grilling = (ROOT / "templates/grilling.md").read_text(encoding="utf-8")
+        plan = (ROOT / "templates/plan.md").read_text(encoding="utf-8")
+        implementation = (ROOT / "templates/implementation.md").read_text(encoding="utf-8")
+        verification = (ROOT / "templates/verification.md").read_text(encoding="utf-8")
+        workflow = (ROOT / "instructions/full-workflow.md").read_text(encoding="utf-8")
+        grilling_skill = (ROOT / "skills/grilling/SKILL.md").read_text(encoding="utf-8")
+        gates = (ROOT / "instructions/workflow-gates.md").read_text(encoding="utf-8")
+
+        self.assertTrue("Decision ID" in requirements, "requirements must identify decisions")
+        self.assertTrue("Decision ID" in grilling, "grilling must link approved decisions")
+        self.assertTrue("Source decision IDs" in plan, "tasks must link source decisions")
+        self.assertTrue("Decision ID and revision" in implementation, "task reports must preserve decision provenance")
+        for field in (
+            "Decision ID and revision",
+            "Requirement ID",
+            "Acceptance criterion ID",
+            "Task and case IDs",
+            "Independent expected-result source",
+            "Current evidence and tested state",
+        ):
+            with self.subTest(field=field):
+                self.assertTrue(field in verification, field)
+        for clause in (
+            "## Tool boundary and permissions",
+            "effective capability and target, indirect effects, automatic-approval state",
+            "Record whether a result is **written**",
+            "**detected after the fact**",
+            "**technically prevented**",
+            "these are distinct outcomes",
+            "Never test refusal on working data or a live remote",
+            "If required isolation, denial, or another safeguard is missing or unverified",
+        ):
+            with self.subTest(clause=clause):
+                self.assertTrue(clause in workflow, clause)
+        for clause in (
+            "Only behavior justified by the current approved grilling decisions may be introduced or changed",
+            "Preserve existing behavior unless a change was approved",
+            "Silence, convention, a passing test, an accepted draft, or an agent recommendation cannot add a requirement",
+            "An unapproved difference blocks acceptance even when planned tests pass",
+        ):
+            source = gates if clause.startswith("An unapproved") else grilling_skill
+            with self.subTest(clause=clause):
+                self.assertTrue(clause in source, clause)
+
     def test_progressive_workflow_procedure_routing(self):
         entry = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
         for clause in (
@@ -67,7 +430,8 @@ class WorkflowContractTests(unittest.TestCase):
         test_mode = entry.split("In **test mode**", 1)[1].split("\n\n", 1)[0]
         self.assertIn("`agents/orchestrator.md`", test_mode)
         orchestrator = (ROOT / "agents/orchestrator.md").read_text(encoding="utf-8")
-        self.assertIn("For full workflow, read `instructions/full-workflow.md`", orchestrator)
+        self.assertIn("Use `instructions/full-workflow.md` for FULL workflow routing", orchestrator)
+        self.assertIn("Coordinate the workflow using its authoritative instructions", orchestrator)
 
     def test_skill_metadata_and_names(self):
         for name in SKILLS:
@@ -245,8 +609,8 @@ class WorkflowContractTests(unittest.TestCase):
         )
         self.assertIn("Do not propose technical solutions or create `design.md` until requirements discovery is complete", sequencing)
         self.assertIn("Do not create or work from a downstream-stage artifact while the preceding stage gate is pending", sequencing)
-        self.assertIn("complete the requirements record before proposing technical solutions or creating `design.md`", orchestrator)
-        self.assertIn("Do not create or work from a downstream-stage artifact while the previous stage gate is pending", orchestrator)
+        self.assertIn("Use `instructions/full-workflow.md` for FULL workflow routing", orchestrator)
+        self.assertIn("do not duplicate their procedures here.", orchestrator)
 
     def test_brainstorming_topic_checkpoints_are_persisted_and_announced(self):
         requirements = (ROOT / "templates/requirements.md").read_text(encoding="utf-8")
@@ -285,7 +649,7 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("announce its closure", instructions_lower)
         self.assertIn("persist the outcome, decisions, assumptions", instructions_lower)
         self.assertIn("before opening another topic or stopping", instructions_lower)
-        self.assertIn("announce topic boundaries and checkpoint each topic", orchestrator)
+        self.assertIn("Use `instructions/full-workflow.md` for FULL workflow routing", orchestrator)
         self.assertIn("each topic checkpoint", readme)
 
     def test_implementation_task_gate_and_resumption(self):
@@ -300,8 +664,8 @@ class WorkflowContractTests(unittest.TestCase):
             "set `progress.md` to `awaiting decision`",
             "stop and wait",
             "repeat both self-reviews",
-            "On explicit authorization to proceed",
-            "separate implementation **stage gate**",
+            "On explicit acceptance of the current report revision",
+            "separate implementation stage gate",
         ):
             with self.subTest(clause=clause):
                 self.assertIn(clause, gate)
@@ -317,12 +681,11 @@ class WorkflowContractTests(unittest.TestCase):
         gate = instructions.split("## Implementation task gate\n", 1)[1].split("\n## ", 1)[0]
         template = (ROOT / "templates/implementation.md").read_text(encoding="utf-8")
         for clause in (
-            "ask separately whether the user wants a commit now",
-            "A task-gate approval is not commit authorization",
-            "Never include unrelated changes",
-            "Do not push without separate authorization",
-            "If the user declines a commit, leave changes uncommitted",
-            "last task's approval and commit decision",
+            "**Commit** requires a separate explicit decision",
+            "leave unrelated/user work untouched",
+            "**Push** always requires separate explicit authorization",
+            "A declined commit leaves changes local",
+            "After the final task's acceptance and resolved commit decision, perform the separate implementation stage gate",
         ):
             with self.subTest(clause=clause):
                 self.assertIn(clause, gate)
@@ -365,7 +728,7 @@ class WorkflowContractTests(unittest.TestCase):
                     self.assertIn(f"`skills/{skill}/SKILL.md`", text)
         for clause in (
             "not automatically registered",
-            "Otherwise the entry agent performs the role itself",
+            "perform the role in the main session and state the limitation",
             "Task-gate reviews remain self-reviews by the implementer",
             "A handoff or agent completion never authorizes a gate, commit, or push",
             "one writer for shared documents at a time",
@@ -384,26 +747,31 @@ class WorkflowContractTests(unittest.TestCase):
         for field in (
             "## Current handoff",
             "State: `none` / `pending` / `returned` / `reconciled`",
+            "Permission verification:",
+            "Mode context:",
             "Target role and execution:",
-            "Bounded objective and allowed changes:",
+            "Task, decision sources and exclusions:",
+            "Bounded objective and permitted files/actions:",
             "Context paths and confirmed decisions:",
-            "Expected output:",
+            "Expected output, evidence and return condition:",
+            "Before/after reconciliation:",
             "Returned evidence, limitations, blockers, pending user decision:",
         ):
             with self.subTest(field=field):
                 self.assertIn(field, progress)
 
         for clause in (
-            "Before dispatch, set the Current handoff state in `progress.md` to `pending`",
-            "pass the same context packet",
+            "Before an authorized dispatch, set the Current handoff state in `progress.md` to `pending`",
+            "Pass the same packet to the delegate",
             "On return, mark the handoff `returned`",
-            "inspect actual workspace changes and checks",
-            "only then mark it `reconciled`",
+            "reconcile the before-and-after state",
+            "then mark it `reconciled`",
             "Do not continue while a handoff is pending or unreconciled",
         ):
             with self.subTest(clause=clause):
                 self.assertIn(clause, handoff)
-        self.assertIn("persist the complete current handoff in `progress.md` as `pending`", orchestrator)
+        self.assertIn("Follow the full-workflow handoff boundary", orchestrator)
+        self.assertIn("Reconcile returned evidence and actual before/after state", orchestrator)
         for document, clause in (
             (readme, "not an automatic memory of a conversation thread"),
             (architecture, "not automatic memory of a conversation thread"),
@@ -583,12 +951,13 @@ class WorkflowContractTests(unittest.TestCase):
             with self.subTest(instruction_clause=clause):
                 self.assertIn(clause, instructions)
         self.assertIn("`skills/grilling/SKILL.md`", architect)
-        self.assertIn("grilling gate", orchestrator)
+        self.assertIn("Use `instructions/full-workflow.md` for FULL workflow routing", orchestrator)
         self.assertIn("Current grilling category:", progress)
         self.assertIn("B --> BG[Grilling", graph)
         self.assertIn("BQ -- Proceed --> C[Architecture", graph)
         self.assertIn("BQ -- Fixes --> BG", graph)
-        rows = [line for line in template.splitlines() if line.startswith("| ")]
+        category_section = template.split("## Category checkpoints\n", 1)[1].split("\n## ", 1)[0]
+        rows = [line for line in category_section.splitlines() if line.startswith("| ")]
         category_rows = rows[2:10]
         self.assertEqual(len(category_rows), 8)
         for row in category_rows:

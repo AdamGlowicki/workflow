@@ -8,12 +8,22 @@
 
 ### T1. [Task name]
 
-- Outcome: [one independently verifiable result]
+- Outcome: [one independently measurable outcome and how it will be observed]
+- Requirement IDs: [REQ IDs]
+- Acceptance criterion IDs: [AC IDs implemented by this task]
+- Source decision IDs: [approved grilling decision IDs and revisions]
+- Authorized observable effects: [only effects justified by the linked decisions]
+- Exclusions and invariants: [effects that must remain absent or unchanged, with a counterexample/assertion]
 - Inputs: [requirements, artifacts, or data needed]
 - Files: [project-relative paths]
 - Dependencies: [task IDs or none]
-- Steps: [concrete actions, including test preparation if relevant]
-- Verification: [command or check and expected result]
+| Case ID | AC ID | Preconditions | Action | Observable expected result | Independent expected-result source | Prohibited effects | Evidence due stage |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [TC-001] | [AC-001] | [Starting state] | [Input or action] | [Expected observation] | [Requirement or independent source, not the implementation under test] | [Forbidden result or `none identified`] | [case / task / integration / feature] |
+- Steps: [small concrete actions in order, including each RED → GREEN → REFACTOR → VERIFY cycle for behavior changes]
+- Verification: [actual command/check, expected result, tested inputs]
+- Evidence due stage: [case / task / integration / feature]
+- Evidence status: [PLANNED until the result is due and observed; then provide the evidence reference]
 
 ## Risks and decisions
 
@@ -21,7 +31,7 @@
 
 ## Completion criteria
 
-- [ ] [Acceptance criterion, implementing task IDs, and verification method]
+- [ ] [AC ID, implementing task ID(s), observable result, prohibited effect where relevant, evidence due stage, and verification method]
 
 ## Resume checkpoint
 
