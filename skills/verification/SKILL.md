@@ -12,4 +12,6 @@ description: Verify acceptance criteria and project state with fresh evidence be
    Check the project feature catalog against verified behavior as directed by `AGENTS.md`; mark unverified changes in an existing catalog and report any inability to update it without claiming a successful update.
 5. After confirming the implemented state, update the feature's `architecture.md` to reflect reality, without claiming unfinished work is complete. Apply the stage gate: perform both reviews, summarize, and wait for the user's decision. Set stage and status to `completed` only after criteria are met and the user approves finishing.
 
+Apply the drift from grilling decisions check in `instructions/workflow-gates.md` to each atom and to the combined feature before the gate.
+
 Do not claim a test, build, or requirement passed without evidence for that claim.

@@ -40,6 +40,6 @@ Document state: [current implemented architecture / proposed change design]
 
 | Round | Review 1: scope, findings, limitations | Review 2: scope, findings, limitations | User decision and unresolved risks |
 | --- | --- | --- | --- |
-| [Round] | [Findings or none] | [Findings or none] | [Pending / fixes / proceed; scope and risks] |
+| [Round] | [Findings or none] | [Findings or none] | [Pending / declined / accepted; scope and risks] |
 
 [For a proposed design, record the architecture gate covering both requirements and design. Preserve previous rounds and superseded decisions.]

@@ -43,6 +43,15 @@ def full_workflow_instructions():
 
 
 class WorkflowContractTests(unittest.TestCase):
+    def test_commit_approval_never_grants_push(self):
+        gates = (ROOT / "instructions/workflow-gates.md").read_text(encoding="utf-8")
+        affirmative_grant = re.compile(
+            r"\bcommit\s+(?:approval|permission)\s+(?:also\s+)?"
+            r"(?:authorizes?|permits?|allows?)\b[^.\n]*\bpush\b",
+            re.IGNORECASE,
+        )
+        self.assertIsNone(affirmative_grant.search(gates))
+
     def test_requirement_register_has_traceable_ids_and_provenance(self):
         requirements = (ROOT / "templates/requirements.md").read_text(encoding="utf-8")
         brainstorming = (ROOT / "skills/brainstorming/SKILL.md").read_text(encoding="utf-8")
@@ -249,6 +258,192 @@ class WorkflowContractTests(unittest.TestCase):
         ):
             with self.subTest(clause=clause):
                 self.assertIn(clause.lower(), tdd.lower())
+
+    def test_mutation_gap_must_be_reported_with_a_correction_and_stay_voluntary(self):
+        tdd = (ROOT / "skills/test-driven-development/SKILL.md").read_text(encoding="utf-8").lower()
+        for clause in (
+            "if a test lets a controlled mutation pass",
+            "report the coverage gap with a proposed correction",
+            "do not start the experiment without owner agreement and an isolated copy",
+            "do not count a failure caused by broken test setup as a detected mutation",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, tdd)
+
+    def test_tdd_is_unconditional_and_operating_boundaries_are_settled_before_design(self):
+        full = (ROOT / "instructions/full-workflow.md").read_text(encoding="utf-8")
+        gates = (ROOT / "instructions/workflow-gates.md").read_text(encoding="utf-8")
+        tdd = (ROOT / "skills/test-driven-development/SKILL.md").read_text(encoding="utf-8")
+        grilling = (ROOT / "skills/grilling/SKILL.md").read_text(encoding="utf-8")
+        brainstorming = (ROOT / "skills/brainstorming/SKILL.md").read_text(encoding="utf-8")
+        implementer = (ROOT / "agents/implementer.md").read_text(encoding="utf-8")
+        route = next(line for line in full.splitlines() if line.startswith("| Test-driven development |"))
+
+        self.assertNotIn("where a focused test", route.lower())
+        self.assertIn("every behavior change and bug fix", route.lower())
+        for name, text, clauses in (
+            ("grilling", grilling, (
+                "verify the owner's original replies for operating rules `red-01` and `fix-01`",
+                "ask only for a missing decision, one question at a time, `red-01` first and then `fix-01`",
+                "do not close grilling while a needed operating boundary is unresolved",
+                "never add a default consent",
+            )),
+            ("brainstorming", brainstorming, (
+                "record the original reply or `unknown` for operating rules `red-01` and `fix-01`",
+            )),
+            ("tdd", tdd, (
+                "recheck the current `red-01` source immediately before the attempt",
+                "after withdrawal or loss of the source, stop implementation",
+                "a missing adequate test is a verification problem to resolve",
+            )),
+            ("full", full, (
+                "`fix-01` describes the repair mode",
+                "diagnosis is a separate decision",
+                "each concrete repair needs separate consent for its named scope, draft and one attempt",
+                "verify the actual effect before repeating",
+                "do not advance to implementation automatically",
+            )),
+            ("gates", gates, ("a failed first repair attempt is spent",)),
+            ("implementer", implementer, ("`red-01`", "`fix-01`", "a missing adequate test")),
+        ):
+            for clause in clauses:
+                with self.subTest(file=name, clause=clause):
+                    self.assertIn(clause, text.lower())
+
+    def test_gates_ask_one_polish_yes_no_question_about_one_action(self):
+        gates = (ROOT / "instructions/workflow-gates.md").read_text(encoding="utf-8")
+        full = (ROOT / "instructions/full-workflow.md").read_text(encoding="utf-8")
+        grilling = (ROOT / "skills/grilling/SKILL.md").read_text(encoding="utf-8")
+        for name, text, clauses in (
+            ("gates", gates, (
+                "present alternatives and consequences before the question",
+                "ask the owner in polish one yes/no question about one named action",
+                "czy akceptujesz wynik zadania t3 dla draftu v2 przedstawiony w raporcie r4?",
+                "do not ask for identifiers that do not exist yet",
+                "a \"yes\" answers only that decision",
+                "do not begin staging",
+            )),
+            ("full", full, ("a withdrawal of consent takes effect immediately",)),
+            ("grilling", grilling, ("ask the owner in polish one yes/no question",)),
+        ):
+            for clause in clauses:
+                with self.subTest(file=name, clause=clause):
+                    self.assertIn(clause, text.lower())
+
+    def test_no_instruction_asks_a_combined_fixes_or_proceed_question(self):
+        paths = [
+            *(ROOT / "instructions").glob("*.md"),
+            *(ROOT / "skills").glob("*/SKILL.md"),
+            *(ROOT / "agents").glob("*.md"),
+            *(ROOT / "templates").glob("*.md"),
+            ROOT / "README.md",
+            ROOT / "docs/features/agent-workflow/workflow-cycle.md",
+        ]
+        banned = ("fixes or proceed", "choose **fixes**", "fixes / proceed", "fixes or approve finish")
+        for path in paths:
+            text = path.read_text(encoding="utf-8").lower()
+            for phrase in banned:
+                with self.subTest(path=path.name, phrase=phrase):
+                    self.assertNotIn(phrase, text)
+
+    def test_rejection_after_pass_has_a_concrete_return_and_resume_procedure(self):
+        flow = (ROOT / "instructions/full-workflow.md").read_text(encoding="utf-8").lower()
+        gates = (ROOT / "instructions/workflow-gates.md").read_text(encoding="utf-8").lower()
+
+        self.assertIn("### rejection after pass and resumption", flow)
+        section = flow.split("### rejection after pass and resumption", 1)[1]
+        section = section.split("\n## ", 1)[0].split("\n### ", 1)[0]
+        for clause in (
+            "keep the technical result, the owner decision, the report revision and the source separate",
+            "a rejection leaves the task open",
+            "blocks the next task and every git operation",
+            "a comment alone does not authorize an edit",
+            "an explanation or alternative permits only an answer",
+            "a bare rejection: ask what needs to change",
+            "a request to pause: wait",
+            "violation of an agreed requirement withdraws the dependent pass and starts a defect report",
+            "missing facts require diagnosis",
+            "a behavior change requires a decision to return to the relevant grilling point",
+            "a different file split or refinement within the agreement requires showing the difference and a new draft",
+            "a repair that needs a new draft still needs separate consent for the attempt",
+            "forward and reverse compliance check",
+            "both self-reviews",
+            "verify currency and ask for a new acceptance without repeating the implementation",
+            "in a fresh session recover the last actual question, version, rejection, withdrawal, executed effect and next step",
+            "before the draft, its absence is not an error",
+            "never reconstruct a current decision from memory",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, section)
+        self.assertIn("rejection after pass and resumption", gates)
+
+    def test_drift_from_grilling_decisions_is_checked_per_atom_and_across_the_whole_feature(self):
+        gates = (ROOT / "instructions/workflow-gates.md").read_text(encoding="utf-8").lower()
+        self.assertIn("## drift from grilling decisions", gates)
+        section = gates.split("## drift from grilling decisions", 1)[1].split("\n## ", 1)[0]
+        for clause in (
+            "both for each atom and for the whole combined feature",
+            "independent expectation, test and current result",
+            "exact decision and its revision",
+            "compare the decision number and its actual meaning",
+            "defaults, retries, fallbacks, writes, permissions, emission or loss of events and error handling",
+            "two separately green atoms that together trigger a second, forbidden request",
+            "permitted flow with one request and the final state",
+            "an unapproved effect blocks acceptance",
+            "do not propose a rejected option again without new material information or a change of direction from the owner",
+            "never write forbidden behavior as an expected success; its absence may be tested",
+            "show the source, the difference, a minimal counterexample and the impact",
+            "open only the affected part of grilling",
+            "invalidate the dependent ac, designs, plans, drafts, tests, reviews and decisions",
+            "keep the history and independent evidence",
+            "reliable evidence that it existed before the change",
+            "no worsening",
+            "record it separately without a fix or report",
+            "an unknown cause blocks the dependent scope",
+            "a failed mandatory check always blocks acceptance",
+            "internal details may be simplified within approved boundaries without unnecessary product questions",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, section)
+        for path in ("templates/review.md", "templates/verification.md",
+                     "skills/code-review/SKILL.md", "skills/verification/SKILL.md"):
+            with self.subTest(path=path):
+                self.assertIn("drift from grilling decisions",
+                              (ROOT / path).read_text(encoding="utf-8").lower())
+
+    def test_git_control_rechecks_index_and_verifies_outcome_after_commit(self):
+        gates = (ROOT / "instructions/workflow-gates.md").read_text(encoding="utf-8").lower()
+        for clause in (
+            "overlap",
+            "ask about isolation",
+            "recheck the starting index",
+            "when the index already matches the approval exactly, do not stage again",
+            "after staging, after resumption and immediately before the commit compare the full index content, base, branch, approval and evidence",
+            "a content change under the same path must be detected",
+            "after a successful commit verify the resulting revision, its parent or starting state, and the actual tree",
+            "on a mismatch show the difference, preserve the state, do not repair it automatically and do not publish",
+            "tests that depend on a local task whose commit was declined",
+            "positive control with the dependency present in the base",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, gates)
+
+    def test_quality_principles_apply_in_light_mode_without_full_workflow_records(self):
+        agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        light = agents.split("In **light mode**", 1)[1].split("\n\n", 1)[0]
+        principles = agents.split("## Principles", 1)[1].lower()
+        for name in ("kiss", "dry", "srp", "yagni"):
+            with self.subTest(principle=name):
+                self.assertIn(name, principles)
+        self.assertIn("every implementation in any mode", principles)
+        self.assertIn("without adding full-workflow documents or gates", principles)
+        self.assertIn("map or named functions", principles)
+        self.assertIn("priority and boundary tests", principles)
+        self.assertIn("validators", (ROOT / "instructions/full-workflow.md").read_text(encoding="utf-8").lower())
+        self.assertNotIn("progress.md", light)
+        for path in ("README.md", "docs/features/agent-workflow/workflow-cycle.md"):
+            with self.subTest(path=path):
+                self.assertIn("kiss", (ROOT / path).read_text(encoding="utf-8").lower())
 
     def test_task_report_dod_and_git_authority_are_separate(self):
         gates = (ROOT / "instructions/workflow-gates.md").read_text(encoding="utf-8")
@@ -954,8 +1149,8 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("Use `instructions/full-workflow.md` for FULL workflow routing", orchestrator)
         self.assertIn("Current grilling category:", progress)
         self.assertIn("B --> BG[Grilling", graph)
-        self.assertIn("BQ -- Proceed --> C[Architecture", graph)
-        self.assertIn("BQ -- Fixes --> BG", graph)
+        self.assertIn("BQ -- Yes --> C[Architecture", graph)
+        self.assertIn("BQ -- No --> BG", graph)
         category_section = template.split("## Category checkpoints\n", 1)[1].split("\n## ", 1)[0]
         rows = [line for line in category_section.splitlines() if line.startswith("| ")]
         category_rows = rows[2:10]

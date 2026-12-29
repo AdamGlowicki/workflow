@@ -39,7 +39,7 @@ After the user chooses full workflow, use the current change's `progress.md` to 
 | Planning | `skills/planning/SKILL.md` | When preparing or revising the plan |
 | Migration and rollout planning | `skills/migration-rollout-planning/SKILL.md` | When data, interfaces, configuration, or rollout compatibility changes |
 | Implementation | `skills/implementation/SKILL.md` | When implementing approved tasks |
-| Test-driven development | `skills/test-driven-development/SKILL.md` | For behavior changes where a focused test can express the expected result |
+| Test-driven development | `skills/test-driven-development/SKILL.md` | For every behavior change and bug fix in FULL WORKFLOW |
 | Systematic debugging | `skills/systematic-debugging/SKILL.md` | For bug fixes and unexpected behavior |
 | Whole-change review | `skills/code-review/SKILL.md` | During the review stage |
 | Security review | `skills/security-review/SKILL.md` | When reviewing security-sensitive changes |
@@ -76,6 +76,8 @@ Before RED, verify the current approved behavior, AC and draft, identify one cas
 
 Before the first GREEN attempt, verify the owner's current decision on `RED-01`. If no attributable decision exists, stop after RED and ask whether the initial attempt is allowed without per-case approval or needs a separate decision. A confirmed `RED-01` permits only that first minimal attempt, not a repair. `FIX-01` is separate; no operating-rule approval can replace approval of a specific repair.
 
+An adequate test may be missing for a behavior change. A missing adequate test is a verification problem to resolve with the owner through the plan or draft decisions; do not advance to implementation automatically and do not replace the test with a text match.
+
 ## Failure and repair decisions
 
 An unexpected failure or uncertain effect immediately blocks all deliverable edits and advancement. This includes failed GREEN, regressions, flaky or missing required results, runner/environment errors, unexpected initial GREEN, AC/draft/architecture mismatches, and failures discovered during review or integration. A failed GREEN cannot be reclassified as expected RED. Do not retry to obtain a pass, change the test or AC, update snapshots, roll back, delegate a repair, start another task, or alter the approved behavior. Preserve the original evidence. Only the expected RED conditions in the TDD procedure may continue, and then only within their verified authority.
@@ -84,9 +86,9 @@ For an integration or regression finding, block advancement on any failed integr
 
 Use read-only evidence to classify the finding as an unverified fact, scope conflict, defect, independently verified separate issue, or in-scope internal choice. Separate confirmed facts from hypotheses. An unknown cause requires a narrowly scoped diagnostic question. Diagnostic permission does not authorize a repair; it releases only that diagnostic. A clear violation of an approved rule is a defect, not a reason to reopen product scope. Treat a separate issue as unrelated only when evidence shows it predates the change, was not caused or worsened by it, and blocks no AC, invariant, safety constraint, or required check.
 
-Before any repair, verify an attributable current owner decision on operating rule `FIX-01`. If it is not established, stop and resolve that operating boundary; do not infer it from a repository record or this procedure. Even a confirmed rule is not permission to fix. Prepare a failure report with the task, AC, case, draft and attempt; exact command, tested state, executed count, output and status; expected versus actual behavior; confirmed facts versus hypotheses; supported cause or unknown; affected areas; proposed repair and alternatives; exact paths/effects; risks; and checks to rerun. Ask for explicit approval of one identified repair proposal and one attempt on the current draft. Repair approval covers one named attempt. A scope/path/responsibility/contract/dependency change requires the revised plan/draft decisions first, then separate repair approval.
+Before any repair, verify an attributable current owner decision on operating rule `FIX-01`. `FIX-01` describes the repair mode: after an unexpected result, stop edits, present the report and proposal; diagnosis is a separate decision. Each concrete repair needs separate consent for its named scope, draft and one attempt. If the rule is not established, stop and resolve that operating boundary; do not infer it from a repository record or this procedure. Even a confirmed rule is not permission to fix. Prepare a failure report with the task, AC, case, draft and attempt; exact command, tested state, executed count, output and status; expected versus actual behavior; confirmed facts versus hypotheses; supported cause or unknown; affected areas; proposed repair and alternatives; exact paths/effects; risks; and checks to rerun. Ask for explicit approval of one identified repair proposal and one attempt on the current draft. Repair approval covers one named attempt. A scope/path/responsibility/contract/dependency change requires the revised plan/draft decisions first, then separate repair approval.
 
-An approved repair is consumed when its attempt starts. After interruption, inspect the actual state and continue only demonstrably unfinished steps of that same attempt; verify an applied change without replaying it. An uncertain outcome blocks further edits. A failed F1 requires a new report and a fresh decision for F2. F2 requires a distinct proposal and fresh explicit approval. No prior repair approval can authorize a second attempt.
+An approved repair is consumed when its attempt starts. After interruption, verify the actual effect before repeating anything: inspect the actual state and continue only demonstrably unfinished steps of that same attempt; verify an applied change without replaying it. An uncertain outcome blocks further edits. A failed F1 requires a new report and a fresh decision for F2. F2 requires a distinct proposal and fresh explicit approval. No prior repair approval can authorize a second attempt.
 
 After an authorized repair, rerun the original failing check, dependent checks and every mandatory check due for the task. Repeat both task self-reviews in a new round and present a fresh report. If any check or review fails or is unavailable, stop again. A task remains open until its required evidence and owner decision are complete.
 
@@ -99,7 +101,7 @@ Apply these standards to every implementation and verify them during draft revie
 - **SRP:** each file and module has one cohesive responsibility and one coherent reason to change. Keep presentation, state, business logic, fetching, transport, persistence, validation, analytics, transformation, and integration concerns separate when their reasons to change differ.
 - **YAGNI:** do not build speculative features or extension points outside approved scope, or add dependencies without an evidenced need and required approval.
 
-A proposed file that combines independent responsibilities blocks draft approval. Propose the smallest focused split or narrow the task; do not change the approved tree or expand scope without the applicable draft and plan decisions. Apply these rules to tests and workflow documents as well as production code. Automated checks do not establish single responsibility; review it directly.
+A proposed file that combines independent responsibilities blocks draft approval. Propose the smallest focused split or narrow the task; do not change the approved tree or expand scope without the applicable draft and plan decisions. Apply these rules to tests, validators and workflow documents as well as production code. Automated checks do not establish single responsibility; review it directly.
 
 ### Conditional logic and dependencies
 
@@ -164,8 +166,18 @@ After verification confirms the implemented state, update `architecture.md`; aft
 
 ### Ambiguous or superseded replies
 
-Before acting on a short, unclear, stale or conflicting reply, compare it with the exact pending question, decision type, task, action, revision, scope and attempt. An answer to an older question does not transfer, and a clear withdrawal takes effect immediately.
+Before acting on a short, unclear, stale or conflicting reply, compare it with the exact pending question, decision type, task, action, revision, scope and attempt. An answer to an older question does not transfer, and a withdrawal of consent takes effect immediately. An agent record, test, quotation, log or delegate result never replaces the owner's reply.
 
 While the answer is ambiguous, freeze all writes, including checkpoints, index updates and external actions. Use only demonstrably read-only observations; defer a command whose effects are uncertain. Do not run tests, delegate, or perform the disputed action. Present an unpersisted checkpoint in the main conversation with the conflicting references, current version, unresolved action and missing evidence. Ask one question naming only the current decision and wait.
 
 After an unambiguous reply, verify its source and current scope again, inspect the actual state, complete any safely deferred freshness checks, and update only permitted records. A refusal authorizes nothing. A verified approval releases only the named step and does not authorize the next gate. If the checkpoint or source cannot be recovered, ask for clarification rather than inferring consent.
+
+### Rejection after PASS and resumption
+
+Keep the technical result, the owner decision, the report revision and the source separate; a rejection changes only the decision, never the recorded technical result. A rejection leaves the task open and blocks the next task and every Git operation. A comment alone does not authorize an edit. Classify the reply:
+
+- An explanation or alternative permits only an answer. A bare rejection: ask what needs to change. A request to pause: wait.
+- A violation of an agreed requirement withdraws the dependent PASS and starts a defect report. Missing facts require diagnosis.
+- A behavior change requires a decision to return to the relevant grilling point. A different file split or refinement within the agreement requires showing the difference and a new draft. A repair that needs a new draft still needs separate consent for the attempt.
+- After a permitted change, repeat the required tests, the forward and reverse compliance check, both self-reviews and the acceptance of a new report revision. After a return to an unchanged result, verify currency and ask for a new acceptance without repeating the implementation.
+- In a fresh session recover the last actual question, version, rejection, withdrawal, executed effect and next step. Check only the evidence required at that moment; before the draft, its absence is not an error. Never reconstruct a current decision from memory without confirmation of the current decision.

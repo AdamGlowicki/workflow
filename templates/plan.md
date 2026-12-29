@@ -42,4 +42,4 @@
 
 | Round | Review 1: scope, findings, limitations | Review 2: scope, findings, limitations | User decision and unresolved risks |
 | --- | --- | --- | --- |
-| [Round] | [Findings or none] | [Findings or none] | [Pending / fixes / proceed; scope and risks] |
+| [Round] | [Findings or none] | [Findings or none] | [Pending / declined / accepted; scope and risks] |

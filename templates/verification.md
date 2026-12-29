@@ -19,6 +19,12 @@
 
 Preserve the failure and prior evidence as history. Do not mark dependent evidence current until the required checks and reviews have been rerun.
 
+## Drift from grilling decisions
+
+| Decision ID and revision | Criterion, independent expectation, test, current result | Added / changed / removed effect and its decision | Atom and whole-feature verdict |
+| --- | --- | --- | --- |
+| [Decision] | [Details] | [Effect and exact decision, or none] | [Pass / block, reason] |
+
 ## Resume checkpoint
 
 - Pending question: [exact wording and status, or none]
@@ -28,4 +34,4 @@ Preserve the failure and prior evidence as history. Do not mark dependent eviden
 
 | Round | Review 1: scope, findings, limitations | Review 2: scope, findings, limitations | User decision and unresolved risks |
 | --- | --- | --- | --- |
-| [Round] | [Findings or none] | [Findings or none] | [Pending / fixes / proceed; scope and risks] |
+| [Round] | [Findings or none] | [Findings or none] | [Pending / declined / accepted; scope and risks] |

@@ -32,7 +32,7 @@ For every task, submit and receive approval of the exact draft version before ed
 | Test and TDD plan | [Case ID, AC, inputs, observable result, independent expected-result source, defect detected, expected RED, GREEN, REFACTOR, and VERIFY] |
 | Final verification | [Exact commands, purpose, environment, output paths, side effects, evidence due stage, and capability assessment] |
 | Risks and alternatives | [Regressions, dependencies, open questions, and consequences] |
-| Decision question | [One question in the user's language, naming this task and draft version] |
+| Decision question | [One yes/no question in Polish about one named action, naming this task, draft version and report; alternatives and consequences come before it] |
 
 ## TDD case evidence
 
@@ -93,7 +93,7 @@ Technical `PASS` does not constitute owner acceptance. Reissue the report after 
 
 | Task ID and round | Review 1: scope, findings, limitations | Review 2: scope, findings, limitations | User decision and unresolved risks |
 | --- | --- | --- | --- |
-| [T1, round] | [Findings or none] | [Findings or none] | [Pending / fixes / proceed; scope and risks] |
+| [T1, round] | [Findings or none] | [Findings or none] | [Pending / declined / accepted; scope and risks] |
 
 Preserve all rounds and decisions. After approved fixes, record a new round. Approval for a task does not approve the implementation stage gate.
 
@@ -130,4 +130,4 @@ Ask separately after each task report is accepted. Task acceptance or staging pe
 
 | Round | Review 1: scope, findings, limitations | Review 2: scope, findings, limitations | User decision and unresolved risks |
 | --- | --- | --- | --- |
-| [Round] | [Findings or none] | [Findings or none] | [Pending / fixes / proceed; scope and risks] |
+| [Round] | [Findings or none] | [Findings or none] | [Pending / declined / accepted; scope and risks] |

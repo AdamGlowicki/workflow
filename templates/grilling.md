@@ -46,7 +46,7 @@ Track each category as `not started`, `active`, `resolved`, `unresolved` or `not
 
 | Round | Self-review 1: coverage and alignment | Self-review 2: gaps, edge cases and evidence | User decision and unresolved risks |
 | --- | --- | --- | --- |
-| [Round] | [Findings and limitations] | [Findings and limitations] | [Pending / fixes / proceed] |
+| [Round] | [Findings and limitations] | [Findings and limitations] | [Pending / declined / accepted] |
 
 ## Revision history
 

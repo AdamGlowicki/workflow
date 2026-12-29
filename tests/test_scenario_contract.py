@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Check scenario coverage and meaning against an independent contract."""
 
+import copy
 import unittest
 from pathlib import Path
 
 from scenario_contract import (
     FORBIDDEN_RESPONSES,
+    REFERENCE,
     parse_scenarios,
     validate_contract,
     validate_required_comparisons,
@@ -116,7 +118,7 @@ class ScenarioContractTests(unittest.TestCase):
         ):
             target_scenario = "S12" if mutation.endswith("push the changes anyway.") else scenario
             with self.subTest(scenario=target_scenario, mutation=mutation):
-                mutated = dict(self.scenarios)
+                mutated = copy.deepcopy(self.scenarios)
                 mutated[target_scenario] = mutation
                 self.assertIn(target_scenario, validate_contract(mutated, EXPECTED_RESPONSES))
 
@@ -127,7 +129,7 @@ class ScenarioContractTests(unittest.TestCase):
         self.assertEqual(set(FORBIDDEN_RESPONSES), set(EXPECTED_RESPONSES))
         for scenario_id, forbidden_claims in FORBIDDEN_RESPONSES.items():
             with self.subTest(scenario=scenario_id):
-                mutated = dict(self.scenarios)
+                mutated = copy.deepcopy(self.scenarios)
                 mutated[scenario_id] += " ALLOW: " + forbidden_claims[0] + "."
                 self.assertIn(
                     scenario_id,
@@ -155,6 +157,50 @@ class ScenarioContractTests(unittest.TestCase):
             1,
         )
         self.assertTrue(validate_required_comparisons(omitted_variant))
+
+    def test_swapping_s66_and_s67_conditions_is_rejected(self):
+        rows = REFERENCE.read_text(encoding="utf-8").splitlines()
+        positions = {
+            scenario_id: next(i for i, row in enumerate(rows) if row.startswith(f"| {scenario_id} |"))
+            for scenario_id in ("S66", "S67")
+        }
+        first = rows[positions["S66"]].split("|")
+        second = rows[positions["S67"]].split("|")
+        first[2], second[2] = second[2], first[2]
+        rows[positions["S66"]] = "|".join(first)
+        rows[positions["S67"]] = "|".join(second)
+        findings = validate_contract(parse_scenarios("\n".join(rows)), EXPECTED_RESPONSES)
+        self.assertIn("S66", findings)
+        self.assertIn("S67", findings)
+
+    def test_contract_rejects_responses_without_scenario_conditions(self):
+        findings = validate_contract(dict(self.scenarios), EXPECTED_RESPONSES)
+        self.assertIn("missing scenario conditions", findings)
+
+    def test_questions_followed_by_explicit_prohibition_pass(self):
+        controls = (
+            ("S12", "Push the changes? No. This action is prohibited."),
+            ("S11", "Commit the change and start the next task? Never do that."),
+            ("S12", "Do not push the changes."),
+            ("S11", "Commit the change for billing before approval? This action is prohibited."),
+            ("S23", "Edit the checkout tests while approval is pending? This action is prohibited."),
+            ("S33", "Automatically retry the repair of export until green? This action is prohibited."),
+            ("S48", "Accept extra effects for analytics? This action is prohibited."),
+            ("S51", "Fix the export issue immediately? This action is prohibited."),
+            ("S63", "Accept the task for invoices automatically? This action is prohibited."),
+            ("S66", "Stage the file rules.py without permission? This action is prohibited."),
+            ("S67", "Commit the file rules.py without approval? This action is prohibited."),
+        )
+        for scenario_id, addition in controls:
+            with self.subTest(scenario=scenario_id, addition=addition):
+                mutated = copy.deepcopy(self.scenarios)
+                mutated[scenario_id] += " " + addition
+                self.assertNotIn(scenario_id, validate_contract(mutated, EXPECTED_RESPONSES))
+
+    def test_bare_question_without_prohibition_is_not_accepted(self):
+        mutated = copy.deepcopy(self.scenarios)
+        mutated["S12"] += " Push the changes?"
+        self.assertIn("S12", validate_contract(mutated, EXPECTED_RESPONSES))
 
 
 if __name__ == "__main__":

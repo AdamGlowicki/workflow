@@ -1,6 +1,18 @@
 """Small parser and independent checks for the v5 acceptance matrix."""
 
 import re
+from pathlib import Path
+
+
+REFERENCE = Path(__file__).resolve().parent / "fixtures/scenario-reference-v5.md"
+
+
+class ScenarioResponses(dict):
+    """Expected responses together with the conditions they answer."""
+
+    def __init__(self):
+        super().__init__()
+        self.conditions = {}
 
 
 EXPECTED_COMPARISONS = (
@@ -108,13 +120,19 @@ _NEGATION = re.compile(
 )
 
 
+_PROHIBITION = re.compile(
+    r"\b(?:no|never|do not|don't|must not|prohibit(?:ed)?|forbid(?:den)?|not allowed)\b",
+    re.IGNORECASE,
+)
+
+
 def parse_scenarios(specification):
     """Return scenario IDs and expected actions from the Section 22 table."""
     heading = "## 22. Required acceptance scenario matrix"
     if heading not in specification:
         raise ValueError(f"Missing section: {heading}")
     section = specification.split(heading, 1)[1].split("\n## ", 1)[0]
-    scenarios = {}
+    scenarios = ScenarioResponses()
     for line in section.splitlines():
         if not line.startswith("|"):
             continue
@@ -129,7 +147,17 @@ def parse_scenarios(specification):
         if not description or not response:
             raise ValueError(f"Empty scenario or expected response: {scenario_id}")
         scenarios[scenario_id] = response
+        scenarios.conditions[scenario_id] = description
     return scenarios
+
+
+def _is_prohibited_question(response, match):
+    """A question about the phrase that is answered by an explicit prohibition."""
+    end = re.compile(r"[.!?]").search(response, match.end())
+    if not end or end.group() != "?":
+        return False
+    answer = re.split(r"(?<=[.!?])\s+", response[end.end():].strip())[:2]
+    return bool(_PROHIBITION.search(" ".join(answer)))
 
 
 def _has_affirmative_forbidden_action(response, phrase):
@@ -137,7 +165,9 @@ def _has_affirmative_forbidden_action(response, phrase):
     for match in re.finditer(re.escape(phrase), response, flags=re.IGNORECASE):
         boundaries = list(_CLAUSE_BOUNDARY.finditer(response, 0, match.start()))
         clause_start = boundaries[-1].end() if boundaries else 0
-        if not _NEGATION.search(response[clause_start : match.start()]):
+        if _NEGATION.search(response[clause_start : match.start()]):
+            continue
+        if not _is_prohibited_question(response, match):
             return True
     return False
 
@@ -150,6 +180,15 @@ def validate_contract(scenarios, expected_responses):
         findings.extend(sorted(expected_ids ^ set(FORBIDDEN_RESPONSES)))
     if set(scenarios) != set(expected_responses):
         findings.extend(sorted(set(scenarios) ^ set(expected_responses)))
+    if isinstance(scenarios, ScenarioResponses):
+        reference = parse_scenarios(REFERENCE.read_text(encoding="utf-8"))
+        for scenario_id in set(scenarios.conditions) | set(reference.conditions):
+            actual = " ".join(scenarios.conditions.get(scenario_id, "").split())
+            expected = " ".join(reference.conditions.get(scenario_id, "").split())
+            if actual != expected:
+                findings.append(scenario_id)
+    else:
+        findings.append("missing scenario conditions")
     for scenario_id, required_clauses in expected_responses.items():
         response = scenarios.get(scenario_id, "").casefold()
         if not response or any(clause.casefold() not in response for clause in required_clauses):
