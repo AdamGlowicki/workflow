@@ -8,7 +8,7 @@ For a new full-workflow change, the orchestrator creates `progress.md` and `requ
 
 Requirements discovery is organized into coherent topics. At the start of a topic, the agent announces it and records the topic as `active` in `requirements.md` and the current topic in `progress.md`. At closure, the agent announces the end and updates the same topic checkpoint with its outcome, decisions, assumptions, open questions, and next action. Topics close as `resolved` only when blocking questions are settled; paused or incomplete topics close as `unresolved`. On resumption, `progress.md` directs the agent to the last saved checkpoint; unsaved discussion must not be reconstructed or claimed as persisted.
 
-Brainstorming is part of the architecture stage, not a separate approval gate. Every full-workflow change then goes through grilling before technical design. Grilling has two self-reviews and a separate user decision; approval of that gate does not approve the subsequent architecture stage. Existing stage gates, task gates, and separate commit authorization continue to apply.
+Brainstorming is part of the architecture stage, not a separate approval gate. Every full-workflow change then goes through grilling before technical design. Grilling has two self-reviews and a separate user decision; approval of that gate does not approve the subsequent architecture stage. Each implementation task is one independently measurable milestone outcome with 1–3 related technical steps and may contain multiple separately evidenced TDD cases. Task acceptance does not create a Git prompt: staging, commit, and push occur only on an explicit owner request for the exact operation and scope. The separate implementation-stage gate remains after the final task.
 
 ## Grilling and recovery
 
@@ -24,6 +24,8 @@ The workflow instructs the agent to checkpoint before every question, after ever
 - `templates/requirements.md`, `templates/grilling.md`, and `templates/progress.md` define the persisted checkpoint fields.
 - `agents/orchestrator.md` describes orchestration responsibilities.
 - `tests/test_workflow.py` checks selected cross-file contracts; it does not simulate or guarantee live agent behavior.
+
+Change records under `docs/features/agent-workflow/changes/` preserve the policy and decisions in effect at the time. They are historical evidence, not current workflow instructions; current behavior is defined by the active instructions and skills above.
 
 Topic checkpointing depends on the agent writing Markdown records at the instructed boundaries. If writing fails or an interruption occurs before a checkpoint, the latest saved state may be incomplete; the agent must report uncertainty and ask rather than infer.
 

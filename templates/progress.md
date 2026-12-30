@@ -30,6 +30,7 @@
 - Last verified effect: [observed effect and source, or `none`]
 
 Use `not yet due` only before a field applies. Use `missing` when a value already required at this stage cannot be established. Do not treat a checkpoint field as proof of owner authorization.
+Record a Git decision only for an explicit current owner request. No request means no pending Git decision and does not block the next task draft or the implementation-stage gate.
 
 ## Evidence freshness
 

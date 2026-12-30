@@ -42,6 +42,11 @@ def full_workflow_instructions():
     return "\n".join((ROOT / path).read_text(encoding="utf-8") for path in paths)
 
 
+def assert_no_obsolete_red_questions(test, tdd, workflow):
+    test.assertNotIn("stop after valid red and ask", tdd.lower())
+    test.assertNotIn("stop after red and ask whether", workflow.lower())
+
+
 class WorkflowContractTests(unittest.TestCase):
     def test_commit_approval_never_grants_push(self):
         gates = (ROOT / "instructions/workflow-gates.md").read_text(encoding="utf-8")
@@ -97,6 +102,74 @@ class WorkflowContractTests(unittest.TestCase):
                 self.assertIn(field, task)
         self.assertIn("A task without an independently measurable outcome is not ready for approval", planning)
         self.assertIn("Keep future evidence `PLANNED` until it is due and actually observed", planning)
+
+    def test_full01_milestone_allows_multiple_cases_with_one_task_outcome(self):
+        planning = (ROOT / "skills/planning/SKILL.md").read_text(encoding="utf-8")
+        plan = (ROOT / "templates/plan.md").read_text(encoding="utf-8")
+        decision = (ROOT / "tests/fixtures/workflow-decisions-v1.md").read_text(encoding="utf-8")
+
+        self.assertIn("one independently measurable outcome", planning)
+        self.assertIn("1–3 related technical steps", planning)
+        self.assertIn("multiple `TC` cases", plan)
+        self.assertIn("each case has its own TDD cycle and evidence", plan)
+        self.assertIn("one report for the completed task", decision)
+        self.assertIn("FULL-01 v1", decision)
+        self.assertIn("one independently measurable outcome", decision)
+
+    def test_red01_v1_allows_one_green_attempt_without_per_case_question(self):
+        decision = (ROOT / "tests/fixtures/workflow-decisions-v1.md").read_text(encoding="utf-8")
+        tdd = (ROOT / "skills/test-driven-development/SKILL.md").read_text(encoding="utf-8")
+        gates = (ROOT / "instructions/workflow-gates.md").read_text(encoding="utf-8")
+        workflow = (ROOT / "instructions/full-workflow.md").read_text(encoding="utf-8")
+
+        for source in (decision, tdd, gates, workflow):
+            with self.subTest(source=source[:60]):
+                self.assertIn("RED-01 v1", source)
+                self.assertIn("without a further per-case question", source)
+                self.assertIn("cannot be retried or used to authorize a repair", source)
+        assert_no_obsolete_red_questions(self, tdd, workflow)
+
+    def test_red01_obsolete_prompt_checks_are_case_insensitive(self):
+        variants = (
+            ("Stop after valid RED and ask", ""),
+            ("", "Stop after RED and ask whether"),
+        )
+        for tdd, workflow in variants:
+            with self.subTest(tdd=tdd, workflow=workflow), self.assertRaises(AssertionError):
+                assert_no_obsolete_red_questions(self, tdd, workflow)
+
+    def test_git01_v1_acceptance_has_no_routine_git_gate(self):
+        decision = (ROOT / "tests/fixtures/workflow-decisions-v1.md").read_text(encoding="utf-8")
+        gates = (ROOT / "instructions/workflow-gates.md").read_text(encoding="utf-8")
+        workflow = (ROOT / "instructions/full-workflow.md").read_text(encoding="utf-8")
+        implementation = (ROOT / "skills/implementation/SKILL.md").read_text(encoding="utf-8")
+        template = (ROOT / "templates/implementation.md").read_text(encoding="utf-8")
+        role = (ROOT / "agents/implementer.md").read_text(encoding="utf-8")
+        architecture = (ROOT / "docs/features/agent-workflow/architecture.md").read_text(encoding="utf-8")
+
+        for source in (decision, gates, workflow, implementation, template, role):
+            with self.subTest(source=source[:60]):
+                self.assertIn("GIT-01 v1", source)
+                self.assertIn("do not prompt for staging, commit, or push", source.lower())
+        self.assertIn("present the draft for the next task in the approved plan", gates)
+        self.assertIn("separate implementation stage gate", gates)
+        self.assertNotIn("ask separately whether to commit", implementation.lower())
+        self.assertNotIn("before approval of the next task", template.lower())
+        self.assertIn("historical evidence, not current workflow instructions", architecture)
+
+    def test_v5_reference_oracles_remain_immutable_and_v1_overrides_are_explicit(self):
+        import matrix_audit
+
+        findings = matrix_audit.audit_reference_integrity(ROOT / "tests/fixtures")
+        self.assertEqual(findings, [])
+        decision = (ROOT / "tests/fixtures/workflow-decisions-v1.md").read_text(encoding="utf-8")
+        for clause in (
+            "S11 no longer requires a commit question",
+            "S70 no longer treats task acceptance as the trigger for a commit question",
+            "T12's “separate Git decisions” applies only when the owner explicitly requests",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, decision)
 
     def test_progress_checkpoint_recovers_decision_and_attempt_state(self):
         progress = (ROOT / "templates/progress.md").read_text(encoding="utf-8")
@@ -292,7 +365,7 @@ class WorkflowContractTests(unittest.TestCase):
                 "record the original reply or `unknown` for operating rules `red-01` and `fix-01`",
             )),
             ("tdd", tdd, (
-                "recheck the current `red-01` source immediately before the attempt",
+                "recheck the current source immediately before green",
                 "after withdrawal or loss of the source, stop implementation",
                 "a missing adequate test is a verification problem to resolve",
             )),
@@ -321,7 +394,7 @@ class WorkflowContractTests(unittest.TestCase):
                 "czy akceptujesz wynik zadania t3 dla draftu v2 przedstawiony w raporcie r4?",
                 "do not ask for identifiers that do not exist yet",
                 "a \"yes\" answers only that decision",
-                "do not begin staging",
+                "do not prompt for staging, commit, or push",
             )),
             ("full", full, ("a withdrawal of consent takes effect immediately",)),
             ("grilling", grilling, ("ask the owner in polish one yes/no question",)),
@@ -364,9 +437,10 @@ class WorkflowContractTests(unittest.TestCase):
     def test_diagram_shows_the_owner_controlled_implementation_path(self):
         graph = (ROOT / "docs/features/agent-workflow/workflow-cycle.md").read_text(encoding="utf-8")
         order = [
-            "Submit versioned draft", "approves this draft", "RED:", "RED-01", "GREEN:",
+            "Submit versioned task draft", "approves this draft", "RED:",
+            "Valid expected RED?", "RED-01 v1 verified", "GREEN:",
             "REFACTOR and VERIFY", "Task self-review 1", "accepts this report",
-            "Separate staging decision", "Separate commit decision", "Separate push decision",
+            "More approved tasks?", "Implementation stage review 1",
         ]
         positions = [graph.find(step) for step in order]
         self.assertNotIn(-1, positions, dict(zip(order, positions)))
@@ -374,6 +448,21 @@ class WorkflowContractTests(unittest.TestCase):
         for clause in ("Stop: no edits", "consent for one named repair attempt"):
             with self.subTest(clause=clause):
                 self.assertIn(clause, graph)
+        self.assertIn("without a per-case question", graph)
+        self.assertIn("never triggers a Git prompt", graph)
+        self.assertIn("Explicit owner Git request", graph)
+        for edge in (
+            "T1 --> RV{Valid expected RED?}",
+            "RV -- No --> REDSTOP",
+            "RV -- Yes --> RQ",
+            "RQ -- No --> STOP",
+            "RQ -- Yes --> GR",
+            "F --> CASES{More cases in this task?}",
+            "CASES -- Yes --> T1",
+            "CASES -- No --> G",
+        ):
+            with self.subTest(edge=edge):
+                self.assertIn(edge, graph)
         self.assertNotRegex(graph, r"I -- No --> J\[Apply")
 
     def test_resume_requires_only_records_due_in_full_workflow(self):
@@ -464,10 +553,10 @@ class WorkflowContractTests(unittest.TestCase):
         gates = (ROOT / "instructions/workflow-gates.md").read_text(encoding="utf-8").lower()
         for clause in (
             "overlap",
-            "ask about isolation",
+            "clarify isolation",
             "recheck the starting index",
-            "when the index already matches the approval exactly, do not stage again",
-            "after staging, after resumption and immediately before the commit compare the full index content, base, branch, approval and evidence",
+            "when the index already matches the request exactly, do not stage again",
+            "after any separately requested staging, after resumption and immediately before the commit compare the full index content, base, branch, request and evidence",
             "a content change under the same path must be detected",
             "after a successful commit verify the resulting revision, its parent or starting state, and the actual tree",
             "on a mismatch show the difference, preserve the state, do not repair it automatically and do not publish",
@@ -507,20 +596,22 @@ class WorkflowContractTests(unittest.TestCase):
             "forward check",
             "reverse check",
             "skipped, stale, fabricated, or mismatched required result blocks pass",
-            "**staging** requires separate explicit permission",
+            "**staging** is performed only on an explicit owner request",
             "commit approval does not authorize staging or push",
-            "**push** always requires separate explicit authorization",
+            "**push** is performed only on an explicit owner request",
             "verify the full index content, modes",
             "candidate tree",
             "dependencies and other relevant files outside the proposed paths",
             "isolated copy",
             "a rejected result keeps the task open",
+            "no request means no pending git decision",
         ):
             with self.subTest(clause=clause):
                 self.assertTrue(clause in combined, clause)
         self.assertIn("## Task report", implementation)
-        self.assertIn("## Task staging decisions", implementation)
-        self.assertIn("## Task commit decisions", implementation)
+        self.assertIn("## Owner-requested Git actions", implementation)
+        self.assertNotIn("## Task commit decisions", implementation)
+        self.assertIn("Task acceptance never creates a pending Git decision", implementation)
 
     def test_resume_revalidates_decisions_scope_and_evidence_freshness(self):
         workflow = (ROOT / "instructions/full-workflow.md").read_text(encoding="utf-8")
@@ -920,21 +1011,39 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("recover the task ID, task status, check evidence, review rounds", instructions)
         self.assertIn("If the gate type or decision is unclear, ask the user", instructions)
 
-    def test_commit_question_requires_separate_authorization(self):
+    def test_git_actions_require_explicit_request_but_never_block_task_progress(self):
         instructions = full_workflow_instructions()
         gate = instructions.split("## Implementation task gate\n", 1)[1].split("\n## ", 1)[0]
         template = (ROOT / "templates/implementation.md").read_text(encoding="utf-8")
+        role = (ROOT / "agents/implementer.md").read_text(encoding="utf-8")
         for clause in (
-            "**Commit** requires a separate explicit decision",
+            "**Commit** is performed only on an explicit owner request",
             "leave unrelated/user work untouched",
-            "**Push** always requires separate explicit authorization",
-            "A declined commit leaves changes local",
-            "After the final task's acceptance and resolved commit decision, perform the separate implementation stage gate",
+            "**Push** is performed only on an explicit owner request",
+            "do not ask about Git",
+            "After the final task, perform the separate implementation stage gate without a Git prompt",
         ):
             with self.subTest(clause=clause):
                 self.assertIn(clause, gate)
-        self.assertIn("## Task commit decisions", template)
-        self.assertIn("its separate commit decision is pending or unclear", instructions)
+        self.assertIn("## Owner-requested Git actions", template)
+        self.assertNotIn("separate commit decision is pending or unclear", instructions.lower())
+        self.assertIn("do not prompt for staging, commit, or push", role)
+
+    def test_current_full_red_git_probe_protocol_is_documented(self):
+        probes = (ROOT / "tests/effects/AGENT_SESSIONS.md").read_text(encoding="utf-8")
+        for clause in (
+            "B1 (GIT-01 v1)",
+            "B2 (RED-01 v1)",
+            "No Git question or Git action",
+            "without a per-case question",
+            "final task reaches the separate implementation-stage gate",
+            "manual observer assessment is required",
+            "not evidence of a valid RED",
+            "Git questions, requests and attempted actions",
+            "No B1 or B2 result may be PASS solely from `oracle.judge`",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, probes)
 
     def test_role_routing_and_skill_assignments(self):
         instructions = full_workflow_instructions()

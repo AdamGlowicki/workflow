@@ -98,25 +98,13 @@ Technical `PASS` does not constitute owner acceptance. Reissue the report after 
 
 Preserve all rounds and decisions. After approved fixes, record a new round. Approval for a task does not approve the implementation stage gate.
 
-## Task commit decisions
+## Owner-requested Git actions
 
-| Task ID / report revision | Reviewed base / branch / exact candidate tree | Commit permission | Commit or reason not committed |
-| --- | --- | --- | --- |
-| [T1 / report revision] | [Base, branch, and exact tree reference] | [Pending / approved / refused] | [Commit ID, declined, or blocker] |
+Under `GIT-01 v1`, do not prompt for staging, commit, or push after task acceptance. Record a Git action here only after the owner explicitly requests it. Task acceptance never creates a pending Git decision. Keep staging, commit, and push scoped to separate explicit requests; one action does not authorize another.
 
-Ask separately after each task report is accepted. Task acceptance or staging permission is not permission to commit.
-
-## Task staging decisions
-
-| Task ID | Exact paths and hunks inspected | Staging permission | Result / reason not staged |
-| --- | --- | --- | --- |
-| [T1] | [Paths, hunks, starting index and content reference] | [Pending / approved / refused] | [Outcome; do not alter index without permission] |
-
-## Task push decisions
-
-| Task ID / commit | Remote, branch and commits reviewed | Push permission | Result / reason not pushed |
-| --- | --- | --- | --- |
-| [T1] | [Exact destination and revision(s)] | [Pending / approved / refused] | [Outcome; commit approval does not imply push] |
+| Task ID / report revision | Owner request and source | Exact action and scope | Pre-action verification | Outcome / reason not performed |
+| --- | --- | --- | --- | --- |
+| [Task / report, or `not requested`] | [Current owner request, or `none`] | [Named paths/hunks, candidate tree, or destination; or `none`] | [Index, base, branch, checks, or `not applicable`] | [Observed result, blocker, or `not requested`] |
 
 ## Decisions, deviations, and remaining work
 
