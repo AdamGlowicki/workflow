@@ -805,7 +805,7 @@ class WorkflowContractTests(unittest.TestCase):
         ):
             with self.subTest(clause=clause):
                 self.assertIn(clause, qa)
-        self.assertIn("light mode, full workflow, or test mode", readme)
+        self.assertIn("light mode, full workflow, test mode, or review mode", readme)
 
     def test_stage_documents_and_checkpoints(self):
         instructions = full_workflow_instructions()

@@ -12,6 +12,8 @@ ACTIVE = (
     "AGENTS.md",
     "instructions/full-workflow.md",
     "instructions/workflow-gates.md",
+    "instructions/review-mode.md",
+    "new-project-config/global-copilot-instructions-template.md",
     "tests/fixtures/scenario-reference-v5.md",
     "tests/fixtures/scenario-matrix-v5.md",
 )

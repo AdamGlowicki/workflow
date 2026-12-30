@@ -17,7 +17,7 @@
 - Active acceptance criteria and case IDs: [IDs or `not yet due`]
 - Grilling status and approved revision: [status, revision and source, or `not yet due`]
 - Current TDD phase and round: [case, RED / GREEN / REFACTOR / VERIFY, round, or `not yet due`]
-- Pending decision type: [requirements / operating rule / grilling / architecture / plan / draft / diagnosis / scope / repair / task acceptance / staging / commit / push / stage approval / final acceptance / none]
+- Pending decision type: [requirements / operating rule / grilling / architecture / plan / draft / diagnosis / scope / repair / task acceptance / staging / commit / push / fresh review choice / stage approval / final acceptance / none]
 - Decision source: [current owner reply reference, `pending`, or `not yet due`]
 - Decision freshness checked: [current / stale / unverifiable / not yet due, with source and scope comparison]
 - Applicable draft version: [version or `not yet due`]

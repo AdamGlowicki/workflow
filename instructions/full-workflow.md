@@ -54,6 +54,16 @@ Within the same working context, reuse an already loaded skill; re-read it if it
 
 The stages run in order: `architecture`, `planning`, `implementation`, `review`, and `verification`. Apply the task gate after each implementation task and the stage gate after each stage. If the user requests analysis, a plan, or a review only, do not implement. Respect the user's chosen scope and artifact locations.
 
+## Independent whole-change review after implementation acceptance
+
+After explicit acceptance of the implementation stage, enter the existing `review` stage and prepare and display a complete bounded packet for an independent whole-change review. No new review-stage document or packet is created before implementation-stage acceptance. A task-gate result, Git decision or implementation-stage report alone does not trigger review.
+
+If the owner declines the fresh thread, preserve the refusal and conduct ordinary main-session whole-change review. If the owner chooses a manual fresh thread, record the choice and wait for a matching report; Never auto-dispatch based on the manual choice. Ambiguous or missing replies freeze writes and do not advance or dispatch.
+
+Never repeat an uncertain dispatch. Interrupted or pending work resumes from the existing checkpoint and waits for a matching result or explicit cancellation; it does not proceed to verification.
+
+When a report arrives, reconcile it only if it matches the change, review round, packet, candidate and source revisions. An unrelated or duplicate report confers no authority. Mark `returned`, verify before/after state and claims, then mark `reconciled` only after evidence and effects are accounted for.
+
 ## Tool boundary and permissions
 
 At workflow startup, on resumption, and when capabilities change, inspect the available tool boundary without changing permissions. Before a consequential action, verify that the assessment still applies. Reuse a recent record only when relevant capabilities are unchanged. In the permitted current-mode record or main conversation, distinguish the written rule, observed tool capability, and anything technically prevented; never describe an advisory instruction as technical enforcement.

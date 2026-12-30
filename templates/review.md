@@ -2,8 +2,10 @@
 
 ## Whole-change review
 
+- Review round: [change ID, round and packet revision]
 - Scope and evidence: [changes and context examined]
-- Findings: [location, conditions, impact, severity, and rationale; or none]
+- Candidate: [target kind, base/head or before/after, local layers, source revisions and omissions]
+- Findings: [stable finding ID, severity, source or invariant, location and symbol, reachable trigger, expected and actual behavior, effect, evidence, minimal regression check, bounded correction; or clean/uncertain with limitations]
 - Hypotheses, limitations, and unresolved risks: [details]
 
 ## Drift from grilling decisions

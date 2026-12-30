@@ -51,8 +51,13 @@ flowchart TD
     O --> P{User stage gate:<br/>owner accepts?<br/>one yes/no question}
     P -- No --> STOP
     P -- Yes --> Q[Whole-change review]
+    Q --> FQ[Prepare bounded fresh review packet]
+    FQ --> FC{Fresh review choice}
+    FC -- Decline --> OR[Ordinary review]
+    FC -- Manual or isolated delegate --> HR[Matching report reconcile]
+    HR --> OR
+    OR --> R[Review stage gate review 1]
 
-    Q --> R[Review stage gate review 1]
     R --> S[Review stage gate review 2]
     S --> T{User stage gate:<br/>owner accepts?<br/>one yes/no question}
     T -- No --> STOP
@@ -73,4 +78,6 @@ flowchart TD
 - Implementation is split into atomic tasks. Each task stops after two self-reviews for one yes/no owner decision on that exact report; acceptance is followed by separate staging, commit and push decisions.
 - A task approval does not approve the implementation stage, and a commit decision does not approve any stage.
 - If implementation-stage review finds changes needed, return to implementation; after changes, rerun affected checks and reviews before asking again.
+- After implementation-stage acceptance, prepare a bounded packet for a fresh review; declining the external thread preserves ordinary review. A manual or accepted isolated handoff reconciles before the two review stage gate assessments.
+- Separate verification acceptance is the stage gate; permission to finish is a distinct later owner decision.
 - The diagram describes the **full workflow**. Light mode and test mode follow their own paths; light mode still applies KISS, DRY, SRP and YAGNI without full-workflow records or gates.

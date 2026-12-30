@@ -42,3 +42,9 @@ At the first light/full task without a recorded initialization decision, the ins
 For light/full changes, the instructions require catalog updates after verification, preserve existing history for confirmed removals, and mark unverified changes without presenting proposed behavior as confirmed. An existing entry keeps its last confirmed description while an unverified change is marked; a new entry in an existing catalog is provisional until verified. If no catalog exists after refusal, a partial catalog requires separate permission.
 
 These are statically checked instructions and templates, not automated enforcement. The earlier feature-catalog change's production-project test was deferred by the user. For the later token-efficiency change, a separate read-only agent produced traces for synthetic catalog and pending-approval scenarios; this was not a production-project test or proof of token savings.
+
+## Independent review mode and fresh-review handoff
+
+The implementation adds a standalone REVIEW entry and a D1 whole-change-review handoff to the existing FULL lifecycle. Standalone REVIEW is documented as read-only and conversation-reporting; FULL reconciliation remains the main agent's responsibility. Static contract tests cover candidate kinds, evidence, D1 packet/choice/handoff, four-mode routing and permission scan coverage.
+
+The architecture remains Markdown-driven and no runtime dependency or automatic enforcement is claimed. Live agent observations and independently approved provenance are not yet available; findings and pilot evidence remain UNVERIFIED until observed with adequate external evidence.
